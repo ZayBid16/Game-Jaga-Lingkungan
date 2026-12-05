@@ -307,11 +307,11 @@
                     </svg>
                 </div>
                 <div class="flex items-center gap-2 mb-1">
-                    <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-300">⏱️ 1 Menit</span>
+                    <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-300">⏱️ 2 Menit</span>
                     <span class="bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-rose-300">❤️❤️❤️ 3 Nyawa</span>
                 </div>
                 <h2 class="text-2xl sm:text-3xl font-bold text-emerald-800 mb-1">Bersihkan Taman Hewan</h2>
-                <p class="text-slate-600 text-sm sm:text-base font-medium mb-3">Kumpulkan poin terbanyak dalam 1 menit!</p>
+                <p class="text-slate-600 text-sm sm:text-base font-medium mb-3">Kumpulkan poin terbanyak dalam 2 menit!</p>
                 <button class="btn-bounce w-full bg-emerald-500 group-hover:bg-emerald-400 text-white font-bold text-lg sm:text-xl py-3 px-6 rounded-2xl border-b-4 border-emerald-700 shadow-md min-h-[58px]">
                     LIHAT PETUNJUK & MAIN ▶
                 </button>
@@ -332,7 +332,7 @@
                     </svg>
                 </div>
                 <div class="flex items-center gap-2 mb-1">
-                    <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-300">⏱️ 1 Menit</span>
+                    <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-300">⏱️ 2 Menit</span>
                     <span class="bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-rose-300">❤️❤️❤️ 3 Nyawa</span>
                 </div>
                 <h2 class="text-2xl sm:text-3xl font-bold text-sky-800 mb-1">Tangkap Sampah Sungai</h2>
@@ -401,19 +401,19 @@
         </div>
     </div>
 
-    <!-- ==================== GAME 1: BERSIHKAN TAMAN HEWAN (60 DETIK + 3 NYAWA) ==================== -->
+    <!-- ==================== GAME 1: BERSIHKAN TAMAN HEWAN (120 DETIK + 3 NYAWA) ==================== -->
     <section id="screenGame1" class="hidden flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pb-4 flex flex-col">
-        <!-- Bar Status: Nyawa Hati, Timer 1 Menit, dan Skor -->
+        <!-- Bar Status: Nyawa Hati, Timer 2 Menit, dan Skor -->
         <div class="bg-white/95 rounded-3xl p-2.5 sm:p-3 mb-2.5 shadow-md border-2 border-emerald-200 flex items-center justify-between gap-2">
             <!-- Nyawa 3 Hati -->
             <div class="flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-2xl border-2 border-rose-200">
                 <span id="g1LivesDisplay" class="text-xl sm:text-2xl tracking-wider">❤️❤️❤️</span>
             </div>
 
-            <!-- Timer Mundur 60 Detik -->
+            <!-- Timer Mundur 120 Detik -->
             <div id="g1TimerBox" class="flex items-center gap-1.5 bg-amber-100 px-3.5 py-1.5 rounded-2xl border-2 border-amber-400 font-bold text-amber-900 text-lg sm:text-2xl">
                 <span>⏱️</span>
-                <span id="g1TimerText">01:00</span>
+                <span id="g1TimerText">02:00</span>
             </div>
 
             <!-- Skor Poin -->
@@ -547,7 +547,7 @@
                 <span id="wiltPlantBadge" class="bg-sky-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full shadow mt-0.5">Siram! +15</span>
             </button>
 
-            <!-- Layer Sampah Taman (Terus spawn selama 1 menit) -->
+            <!-- Layer Sampah Taman (Terus spawn selama 2 menit) -->
             <div id="g1TrashLayer" class="absolute inset-0 z-10"></div>
 
             <!-- Layer Tupai Jahil (Berjalan zig-zag di antara sampah) -->
@@ -593,19 +593,19 @@
         </div>
     </section>
 
-    <!-- ==================== GAME 2: TANGKAP SAMPAH SUNGAI (60 DETIK + 3 NYAWA) ==================== -->
+    <!-- ==================== GAME 2: TANGKAP SAMPAH SUNGAI (120 DETIK + 3 NYAWA) ==================== -->
     <section id="screenGame2" class="hidden flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pb-4 flex flex-col">
-        <!-- Bar Status: Nyawa Hati, Timer 1 Menit, dan Skor -->
+        <!-- Bar Status: Nyawa Hati, Timer 2 Menit, dan Skor -->
         <div class="bg-white/95 rounded-3xl p-2.5 sm:p-3 mb-2.5 shadow-md border-2 border-sky-200 flex items-center justify-between gap-2">
             <!-- Nyawa 3 Hati -->
             <div class="flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-2xl border-2 border-rose-200">
                 <span id="g2LivesDisplay" class="text-xl sm:text-2xl tracking-wider">❤️❤️❤️</span>
             </div>
 
-            <!-- Timer Mundur 60 Detik -->
+            <!-- Timer Mundur 120 Detik -->
             <div id="g2TimerBox" class="flex items-center gap-1.5 bg-amber-100 px-3.5 py-1.5 rounded-2xl border-2 border-amber-400 font-bold text-amber-900 text-lg sm:text-2xl">
                 <span>⏱️</span>
-                <span id="g2TimerText">01:00</span>
+                <span id="g2TimerText">02:00</span>
             </div>
 
             <!-- Skor Poin -->
@@ -1383,13 +1383,13 @@
             1: {
                 icon: '🌳',
                 title: 'Bersihkan Taman Hewan',
-                speech: 'Cara bermain Bersihkan Taman Hewan. Kamu punya waktu satu menit dan tiga nyawa hati. Pertama, pilih warna tong sampah yang sesuai lalu ketuk sampahnya, atau seret sampah langsung ke tong. Jika salah tong, nyawa berkurang satu. Kedua, gosok noda lengket tiga kali dan tutup keran bocor untuk bonus poin. Ketiga, ketuk tupai jahil dua kali sebelum dia menjatuhkan sampah baru!',
+                speech: 'Cara bermain Bersihkan Taman Hewan. Kamu punya waktu dua menit dan tiga nyawa hati. Pertama, pilih warna tong sampah yang sesuai lalu ketuk sampahnya, atau seret sampah langsung ke tong. Jika salah tong, nyawa berkurang satu. Kedua, gosok noda lengket tiga kali dan tutup keran bocor untuk bonus poin. Ketiga, ketuk tupai jahil dua kali sebelum dia menjatuhkan sampah baru!',
                 steps: [
                     {
                         emoji: '⏱️❤️',
                         bg: 'bg-amber-50 border-amber-300',
-                        title: '2️⃣ Waktu 1 Menit & 3 Nyawa Hati:',
-                        desc: 'Kumpulkan poin sebanyak-banyaknya dalam 60 detik! Hati-hati, salah memasukkan tong sampah akan mengurangi 1 nyawa.'
+                        title: '2️⃣ Waktu 2 Menit & 3 Nyawa Hati:',
+                        desc: 'Kumpulkan poin sebanyak-banyaknya dalam 120 detik! Hati-hati, salah memasukkan tong sampah akan mengurangi 1 nyawa.'
                     },
                     {
                         emoji: '👆🧽',
@@ -1408,13 +1408,13 @@
             2: {
                 icon: '🌊',
                 title: 'Tangkap Sampah Sungai',
-                speech: 'Cara bermain Tangkap Sampah Sungai. Kamu punya waktu satu menit dan tiga nyawa hati. Pertama, tangkap sampah yang jatuh ke tong yang tepat sebelum menyentuh air sungai. Kedua, sampah berat harus diketuk dua kali. Ketiga, jangan sentuh bebek atau ikan sungai yang berenang lewat, karena menyentuh hewan sungai akan mengurangi satu nyawa!',
+                speech: 'Cara bermain Tangkap Sampah Sungai. Kamu punya waktu dua menit dan tiga nyawa hati. Pertama, tangkap sampah yang jatuh ke tong yang tepat sebelum menyentuh air sungai. Kedua, sampah berat harus diketuk dua kali. Ketiga, jangan sentuh bebek atau ikan sungai yang berenang lewat, karena menyentuh hewan sungai akan mengurangi satu nyawa!',
                 steps: [
                     {
                         emoji: '⏱️❤️',
                         bg: 'bg-amber-50 border-amber-300',
-                        title: '2️⃣ Waktu 1 Menit & 3 Nyawa Hati:',
-                        desc: 'Tangkap sampah sebanyak mungkin dalam 60 detik! Salah tong atau sampah jatuh ke air sungai akan mengurangi 1 nyawa.'
+                        title: '2️⃣ Waktu 2 Menit & 3 Nyawa Hati:',
+                        desc: 'Tangkap sampah sebanyak mungkin dalam 120 detik! Salah tong atau sampah jatuh ke air sungai akan mengurangi 1 nyawa.'
                     },
                     {
                         emoji: '🍃📦',
@@ -1799,7 +1799,7 @@
 
             if (reason === 'timeup') {
                 emojiEl.textContent = '⏱️🏆🌟';
-                titleEl.textContent = 'WAKTU 1 MENIT SELESAI!';
+                titleEl.textContent = 'WAKTU 2 MENIT SELESAI!';
                 titleEl.className = 'text-2xl sm:text-3xl font-bold text-emerald-700 mb-1';
                 subEl.textContent = 'Keren! Kamu berhasil bertahan penuh sampai waktu habis!';
             } else {
@@ -1867,9 +1867,9 @@
         }
 
         /* =====================================================================
-           8. LOGIKA GAME 1: BERSIHKAN TAMAN HEWAN (60 DETIK + 3 NYAWA + SPAWN TERUS)
+           8. LOGIKA GAME 1: BERSIHKAN TAMAN HEWAN (120 DETIK + 3 NYAWA + SPAWN TERUS)
            ===================================================================== */
-        let g1TimeLeft = 60;
+        let g1TimeLeft = 120;
         let g1Lives = 3;
         let g1Score = 0;
         let g1FaucetTaps = 0;
@@ -1895,7 +1895,7 @@
             currentGame = 1;
             if (isBgMusicOn) startBgMusicLoop();
             isModalPaused = false;
-            g1TimeLeft = 60;
+            g1TimeLeft = 120;
             g1Lives = 3;
             g1Score = 0;
             g1FaucetTaps = 0;
@@ -2300,9 +2300,9 @@
         }
 
         /* =====================================================================
-           9. LOGIKA GAME 2: TANGKAP SAMPAH SUNGAI (60 DETIK + 3 NYAWA + HEWAN PENALTI)
+           9. LOGIKA GAME 2: TANGKAP SAMPAH SUNGAI (120 DETIK + 3 NYAWA + HEWAN PENALTI)
            ===================================================================== */
-        let g2TimeLeft = 60;
+        let g2TimeLeft = 120;
         let g2Lives = 3;
         let g2Score = 0;
         let g2FallingItems = [];
@@ -2315,7 +2315,7 @@
             currentGame = 2;
             if (isBgMusicOn) startBgMusicLoop();
             isModalPaused = false;
-            g2TimeLeft = 60;
+            g2TimeLeft = 120;
             g2Lives = 3;
             g2Score = 0;
 
@@ -2348,17 +2348,19 @@
                 }
             }, 1000);
 
+            // Jeda spawn santai & maksimal 3 sampah agar nyaman untuk anak kelas 1 SD
             g2SpawnInterval = setInterval(() => {
-                if (currentGame === 2 && !isModalPaused && g2FallingItems.length < 4) {
+                if (currentGame === 2 && !isModalPaused && g2FallingItems.length < 3) {
                     spawnG2Trash();
                 }
-            }, 1650);
+            }, 2100);
 
+            // Bebek & Ikan Sungai melintas dengan jeda lega
             g2WildlifeInterval = setInterval(() => {
                 if (currentGame === 2 && !isModalPaused) {
                     spawnG2ProtectedAnimal();
                 }
-            }, 4600);
+            }, 5600);
 
             g2LastTime = performance.now();
             g2AnimFrame = requestAnimationFrame(updateG2Loop);
@@ -2384,8 +2386,9 @@
             el.style.left = `${startX}px`;
             el.style.top = '42px';
 
-            const elapsed = 60 - g2TimeLeft;
-            const baseSpeed = 62 + (g2Score * 0.45) + (elapsed * 0.65);
+            // Kecepatan jatuh santai dan naik bertahap selama 2 menit (120 detik)
+            const elapsed = 120 - g2TimeLeft;
+            const baseSpeed = 38 + (g2Score * 0.2) + (elapsed * 0.18);
 
             const trashObj = {
                 el: el,
@@ -2549,7 +2552,7 @@
                 }
                 if (isModalPaused) return;
 
-                x += fromLeft ? 4.2 : -4.2;
+                x += fromLeft ? 2.6 : -2.6;
                 animalBtn.style.left = `${x}px`;
 
                 if ((fromLeft && x > width + 60) || (!fromLeft && x < -80)) {
@@ -2585,8 +2588,8 @@
                 if (!item.isDragging) {
                     item.y += item.speed * dt;
                     if (item.mode === 'zigzag') {
-                        item.phase += 3.1 * dt;
-                        const offsetX = Math.sin(item.phase) * 42;
+                        item.phase += 2.1 * dt;
+                        const offsetX = Math.sin(item.phase) * 28;
                         item.x = Math.max(16, Math.min(width - 96, item.baseX + offsetX));
                         item.el.style.left = `${item.x}px`;
                     }
