@@ -16,6 +16,7 @@
             font-family: 'Fredoka', sans-serif;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
+            box-sizing: border-box;
         }
 
         input {
@@ -25,7 +26,7 @@
         body {
             overflow-x: hidden;
             background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 50%, #dcfce7 100%);
-            min-height: 100vh;
+            min-height: 100dvh;
             touch-action: manipulation;
         }
 
@@ -39,7 +40,7 @@
 
         /* Avatar dipilih */
         .avatar-selected {
-            transform: scale(1.12);
+            transform: scale(1.1);
             background-color: #fef08a;
             border-color: #eab308;
             box-shadow: 0 6px 14px rgba(234, 179, 8, 0.35);
@@ -47,18 +48,18 @@
 
         /* Tong sampah aktif / disorot saat drag */
         .bin-selected {
-            transform: translateY(-8px) scale(1.06);
-            box-shadow: 0 0 0 5px #facc15, 0 12px 20px rgba(0, 0, 0, 0.22);
+            transform: translateY(-6px) scale(1.04);
+            box-shadow: 0 0 0 4px #facc15, 0 10px 18px rgba(0, 0, 0, 0.2);
         }
         .bin-drag-over {
-            transform: translateY(-10px) scale(1.12);
-            box-shadow: 0 0 0 6px #ffffff, 0 14px 24px rgba(0, 0, 0, 0.26);
+            transform: translateY(-8px) scale(1.08);
+            box-shadow: 0 0 0 5px #ffffff, 0 12px 22px rgba(0, 0, 0, 0.24);
         }
 
         /* Animasi melayang lembut */
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-6px) rotate(1.2deg); }
+            50% { transform: translateY(-5px) rotate(1deg); }
         }
         .animate-float {
             animation: floatSlow 3s ease-in-out infinite;
@@ -71,6 +72,24 @@
         }
         .park-pet-bob {
             animation: parkPetBob 2.6s ease-in-out infinite;
+        }
+
+        /* Animasi mengapung lembut di atas air sungai (tanpa menimpa arah hadap scaleX) */
+        @keyframes riverFloatBob {
+            0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+            50% { transform: translateY(-3px) rotate(1.5deg); }
+        }
+        .river-float-bob {
+            animation: riverFloatBob 1.5s ease-in-out infinite;
+        }
+
+        /* Animasi renang ikan di bawah air sungai */
+        @keyframes fishSwimWiggle {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-3px) rotate(2deg); }
+        }
+        .fish-swim-wiggle {
+            animation: fishSwimWiggle 1.1s ease-in-out infinite;
         }
 
         /* Animasi langkah melompat tupai saat berjalan di antara sampah */
@@ -93,7 +112,7 @@
             animation: dropTrashBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
-        /* Animasi geleng lembut saat salah tong atau kehilangan nyawa */
+        /* Animasi geleng lembut saat kehilangan nyawa */
         @keyframes gentleShake {
             0%, 100% { transform: translateX(0); }
             20% { transform: translateX(-8px) rotate(-3deg); }
@@ -108,9 +127,9 @@
         /* Animasi kupu-kupu terbang */
         @keyframes butterflyFly {
             0%, 100% { transform: translate(0, 0) scale(1); }
-            25% { transform: translate(18px, -14px) scale(1.06); }
-            50% { transform: translate(35px, 4px) scale(0.96); }
-            75% { transform: translate(15px, 12px) scale(1.04); }
+            25% { transform: translate(16px, -12px) scale(1.05); }
+            50% { transform: translate(30px, 4px) scale(0.96); }
+            75% { transform: translate(14px, 10px) scale(1.03); }
         }
         .butterfly-active {
             animation: butterflyFly 5s ease-in-out infinite;
@@ -145,7 +164,7 @@
             animation: waveMove 3.5s ease-in-out infinite;
         }
 
-        /* Item sampah yang bisa disentuh / diseret */
+        /* Item sampah yang diseret ke tempat sampah */
         .trash-item {
             touch-action: none;
             cursor: grab;
@@ -169,90 +188,95 @@
         /* Pulse merah lembut saat waktu tinggal 10 detik */
         @keyframes timerUrgent {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
+            50% { transform: scale(1.08); }
         }
         .timer-urgent {
             animation: timerUrgent 0.6s infinite ease-in-out;
         }
+
+        /* Penyesuaian khusus layar potrait HP agar proporsional & tidak gepeng */
+        @media (max-width: 639px) and (orientation: portrait) {
+            .game-arena-portrait {
+                min-height: 310px;
+                height: 46dvh;
+                max-height: 430px;
+            }
+        }
     </style>
 </head>
-<body class="flex flex-col min-h-screen text-slate-800">
+<body class="flex flex-col min-h-dvh text-slate-800">
 
     <!-- ==================== HEADER / NAVIGASI ATAS ==================== -->
-    <header class="w-full max-w-5xl mx-auto px-3 sm:px-4 pt-2.5 pb-2 flex items-center justify-between gap-2 z-30">
+    <header class="w-full max-w-5xl mx-auto px-2.5 sm:px-4 pt-2 pb-1.5 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 z-30">
         <!-- Tombol Kembali ke Menu -->
-        <button id="btnBackMenu" onclick="goToMenu()" class="hidden btn-bounce bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-base sm:text-xl px-4 sm:px-5 py-2 rounded-3xl border-b-4 border-amber-600 shadow-lg flex items-center gap-2 min-h-[54px]">
-            <span class="text-2xl">🏠</span>
+        <button id="btnBackMenu" onclick="goToMenu()" class="hidden btn-bounce bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-sm sm:text-xl px-3 sm:px-5 py-1.5 sm:py-2 rounded-2xl sm:rounded-3xl border-b-4 border-amber-600 shadow-lg flex items-center gap-1.5 min-h-[44px] sm:min-h-[54px]">
+            <span class="text-lg sm:text-2xl">🏠</span>
             <span>Menu</span>
         </button>
 
         <!-- Badge Pemain Aktif di Header -->
-        <div id="headerPlayerBadge" class="hidden items-center gap-2 bg-white/95 px-3.5 py-1.5 rounded-3xl border-2 border-emerald-300 shadow-md">
-            <span id="headerPlayerAvatar" class="text-2xl">🐰</span>
-            <span id="headerPlayerName" class="font-bold text-emerald-800 text-base sm:text-lg max-w-[130px] truncate">Budi</span>
+        <div id="headerPlayerBadge" class="hidden items-center gap-1.5 sm:gap-2 bg-white/95 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-2xl sm:rounded-3xl border-2 border-emerald-300 shadow-md">
+            <span id="headerPlayerAvatar" class="text-xl sm:text-2xl">🐰</span>
+            <span id="headerPlayerName" class="font-bold text-emerald-800 text-sm sm:text-lg max-w-[90px] sm:max-w-[130px] truncate">Budi</span>
         </div>
 
         <div id="headerSpacer" class="flex-1"></div>
 
         <!-- Kumpulan Tombol Kanan: Papan Juara, Petunjuk Ulang, Musik Latar, Efek Suara -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2">
             <!-- Tombol Papan Juara di Beranda -->
-            <button id="btnOpenLeaderboardTop" onclick="openLeaderboardModal(1)" class="btn-bounce bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-sm sm:text-lg px-3.5 sm:px-4 py-2 rounded-3xl border-b-4 border-amber-600 shadow-lg flex items-center gap-1.5 min-h-[54px]">
-                <span class="text-xl sm:text-2xl">🏆</span>
+            <button id="btnOpenLeaderboardTop" onclick="openLeaderboardModal(1)" class="btn-bounce bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-xs sm:text-lg px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl sm:rounded-3xl border-b-4 border-amber-600 shadow-lg flex items-center gap-1 min-h-[44px] sm:min-h-[54px]">
+                <span class="text-lg sm:text-2xl">🏆</span>
                 <span>Papan Juara</span>
             </button>
 
             <!-- Tombol Buka Ulang Petunjuk (Muncul saat bermain) -->
-            <button id="btnShowGuideInGame" onclick="reopenCurrentGuide()" class="hidden btn-bounce bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-base sm:text-lg px-3.5 sm:px-4 py-2 rounded-3xl border-b-4 border-indigo-700 shadow-lg flex items-center gap-1.5 min-h-[54px]" aria-label="Petunjuk Bermain">
-                <span class="text-xl sm:text-2xl">❓</span>
+            <button id="btnShowGuideInGame" onclick="reopenCurrentGuide()" class="hidden btn-bounce bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs sm:text-lg px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-2xl sm:rounded-3xl border-b-4 border-indigo-700 shadow-lg flex items-center gap-1 min-h-[44px] sm:min-h-[54px]" aria-label="Petunjuk Bermain">
+                <span class="text-lg sm:text-2xl">❓</span>
                 <span class="hidden sm:inline">Petunjuk</span>
             </button>
 
             <!-- Tombol Kontrol Background Musik -->
-            <button id="btnMusicToggle" onclick="toggleBgMusic()" class="btn-bounce bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm sm:text-lg px-3.5 sm:px-4 py-2 rounded-3xl border-b-4 border-emerald-700 shadow-lg flex items-center gap-1.5 min-h-[54px]" aria-label="Musik Latar">
-                <span id="musicIcon" class="text-xl sm:text-2xl">🎵</span>
+            <button id="btnMusicToggle" onclick="toggleBgMusic()" class="btn-bounce bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-lg px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-2xl sm:rounded-3xl border-b-4 border-emerald-700 shadow-lg flex items-center gap-1 min-h-[44px] sm:min-h-[54px]" aria-label="Musik Latar">
+                <span id="musicIcon" class="text-lg sm:text-2xl">🎵</span>
                 <span id="musicText" class="hidden md:inline">Musik</span>
             </button>
 
             <!-- Tombol Kontrol Efek Suara (SFX) -->
-            <button id="btnSoundToggle" onclick="toggleSound()" class="btn-bounce bg-white hover:bg-sky-50 text-sky-700 font-bold text-sm sm:text-lg px-3.5 sm:px-4 py-2 rounded-3xl border-b-4 border-sky-200 shadow-lg flex items-center gap-1.5 min-h-[54px]" aria-label="Suara">
-                <span id="soundIcon" class="text-xl sm:text-2xl">🔊</span>
+            <button id="btnSoundToggle" onclick="toggleSound()" class="btn-bounce bg-white hover:bg-sky-50 text-sky-700 font-bold text-xs sm:text-lg px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-2xl sm:rounded-3xl border-b-4 border-sky-200 shadow-lg flex items-center gap-1 min-h-[44px] sm:min-h-[54px]" aria-label="Suara">
+                <span id="soundIcon" class="text-lg sm:text-2xl">🔊</span>
                 <span id="soundText" class="hidden md:inline">Suara</span>
             </button>
         </div>
     </header>
 
     <!-- ==================== HALAMAN UTAMA (MENU PEMILIHAN GAME & NICKNAME) ==================== -->
-    <main id="screenMenu" class="flex-1 w-full max-w-5xl mx-auto px-4 pb-8 flex flex-col items-center justify-center">
-        <!-- Banner Judul Utama -->
-        <div class="text-center mb-4 sm:mb-5 animate-float">
-            <div class="inline-flex items-center justify-center bg-white/90 backdrop-blur-sm px-5 py-1 rounded-full shadow-md mb-2 border-2 border-emerald-300">
-                <span class="text-xl mr-2">🌱</span>
-                <span class="text-emerald-700 font-bold text-sm sm:text-base">Lomba Kebersihan Kelas 1 SD!</span>
-            </div>
-            <h1 class="text-3xl sm:text-5xl font-bold text-emerald-800 drop-shadow-sm leading-tight">
+    <main id="screenMenu" class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pb-6 flex flex-col items-center justify-center">
+        <!-- Judul Utama (Tanpa badge lomba) -->
+        <div class="text-center mb-3 sm:mb-5 animate-float">
+            <h1 class="text-2xl sm:text-5xl font-bold text-emerald-800 drop-shadow-sm leading-tight">
                 Petualangan Jaga Lingkungan!
             </h1>
         </div>
 
         <!-- KARTU INPUT NICKNAME & AVATAR PEMAIN -->
-        <div class="w-full max-w-2xl bg-white/95 rounded-[2rem] p-4 sm:p-5 mb-5 border-b-8 border-amber-400 shadow-xl">
+        <div class="w-full max-w-2xl bg-white/95 rounded-[1.75rem] sm:rounded-[2rem] p-3.5 sm:p-5 mb-4 sm:mb-5 border-b-8 border-amber-400 shadow-xl">
             <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
                 <!-- Pilihan Avatar Hewan -->
                 <div class="flex flex-col items-center">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Pilih Temanmu</span>
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Pilih Temanmu</span>
                     <div id="avatarPicker" class="flex items-center gap-1.5 sm:gap-2">
-                        <button type="button" onclick="selectAvatar('🐰', this)" class="avatar-btn avatar-selected btn-bounce w-12 h-12 sm:w-13 sm:h-13 rounded-2xl border-2 border-slate-200 bg-slate-50 text-2xl sm:text-3xl flex items-center justify-center">🐰</button>
-                        <button type="button" onclick="selectAvatar('🐱', this)" class="avatar-btn btn-bounce w-12 h-12 sm:w-13 sm:h-13 rounded-2xl border-2 border-slate-200 bg-slate-50 text-2xl sm:text-3xl flex items-center justify-center">🐱</button>
-                        <button type="button" onclick="selectAvatar('🐶', this)" class="avatar-btn btn-bounce w-12 h-12 sm:w-13 sm:h-13 rounded-2xl border-2 border-slate-200 bg-slate-50 text-2xl sm:text-3xl flex items-center justify-center">🐶</button>
-                        <button type="button" onclick="selectAvatar('🐼', this)" class="avatar-btn btn-bounce w-12 h-12 sm:w-13 sm:h-13 rounded-2xl border-2 border-slate-200 bg-slate-50 text-2xl sm:text-3xl flex items-center justify-center">🐼</button>
-                        <button type="button" onclick="selectAvatar('🦁', this)" class="avatar-btn btn-bounce w-12 h-12 sm:w-13 sm:h-13 rounded-2xl border-2 border-slate-200 bg-slate-50 text-2xl sm:text-3xl flex items-center justify-center">🦁</button>
+                        <button type="button" onclick="selectAvatar('🐰', this)" class="avatar-btn avatar-selected btn-bounce w-11 h-11 sm:w-13 sm:h-13 rounded-2xl border-2 border-slate-200 bg-slate-50 text-xl sm:text-3xl flex items-center justify-center">🐰</button>
+                        <button type="button" onclick="selectAvatar('🐱', this)" class="avatar-btn btn-bounce w-11 h-11 sm:w-13 sm:h-13 rounded-2xl border-2 border-slate-200 bg-slate-50 text-xl sm:text-3xl flex items-center justify-center">🐱</button>
+                        <button type="button" onclick="selectAvatar('🐶', this)" class="avatar-btn btn-bounce w-11 h-11 sm:w-13 sm:h-13 rounded-2xl border-2 border-slate-200 bg-slate-50 text-xl sm:text-3xl flex items-center justify-center">🐶</button>
+                        <button type="button" onclick="selectAvatar('🐼', this)" class="avatar-btn btn-bounce w-11 h-11 sm:w-13 sm:h-13 rounded-2xl border-2 border-slate-200 bg-slate-50 text-xl sm:text-3xl flex items-center justify-center">🐼</button>
+                        <button type="button" onclick="selectAvatar('🦁', this)" class="avatar-btn btn-bounce w-11 h-11 sm:w-13 sm:h-13 rounded-2xl border-2 border-slate-200 bg-slate-50 text-xl sm:text-3xl flex items-center justify-center">🦁</button>
                     </div>
                 </div>
 
                 <!-- Kolom Ketik Nickname -->
                 <div class="flex-1 w-full">
-                    <label for="playerNicknameInput" class="block text-sm sm:text-base font-bold text-emerald-800 mb-1 text-center sm:text-left">
+                    <label for="playerNicknameInput" class="block text-xs sm:text-base font-bold text-emerald-800 mb-1 text-center sm:text-left">
                         ✏️ Tulis Nama Panggilanmu:
                     </label>
                     <input
@@ -261,7 +285,7 @@
                         maxlength="14"
                         placeholder="Contoh: Aisyah / Budi..."
                         oninput="clearNicknameError()"
-                        class="w-full text-lg sm:text-xl font-bold text-slate-800 bg-emerald-50/80 border-4 border-emerald-300 focus:border-amber-400 focus:bg-white rounded-2xl px-4 py-2.5 outline-none transition-colors text-center sm:text-left"
+                        class="w-full text-base sm:text-xl font-bold text-slate-800 bg-emerald-50/80 border-4 border-emerald-300 focus:border-amber-400 focus:bg-white rounded-2xl px-3.5 sm:px-4 py-2 sm:py-2.5 outline-none transition-colors text-center sm:text-left"
                     />
                     <p id="nicknameErrorText" class="hidden text-rose-600 font-bold text-xs sm:text-sm mt-1 text-center sm:text-left">
                         ⚠️ Tulis namamu dulu sebelum mulai bermain ya!
@@ -271,30 +295,30 @@
         </div>
 
         <!-- Panduan Visual 3 Jenis Tong Sampah -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-4 w-full max-w-3xl mb-5">
-            <div class="bg-emerald-500 text-white rounded-3xl p-2.5 sm:p-3 text-center border-b-4 border-emerald-700 shadow-md">
-                <div class="text-2xl sm:text-3xl mb-0.5">🍌🍃</div>
-                <div class="font-bold text-xs sm:text-base leading-tight">TONG HIJAU</div>
-                <div class="text-[11px] sm:text-xs bg-emerald-600/80 rounded-full px-2 py-0.5 mt-0.5 font-semibold">Organik</div>
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 w-full max-w-3xl mb-4 sm:mb-5">
+            <div class="bg-emerald-500 text-white rounded-2xl sm:rounded-3xl p-2 sm:p-3 text-center border-b-4 border-emerald-700 shadow-md">
+                <div class="text-xl sm:text-3xl mb-0.5">🍌🍃</div>
+                <div class="font-bold text-[11px] sm:text-base leading-tight">TONG HIJAU</div>
+                <div class="text-[10px] sm:text-xs bg-emerald-600/80 rounded-full px-1.5 py-0.5 mt-0.5 font-semibold">Organik</div>
             </div>
-            <div class="bg-sky-500 text-white rounded-3xl p-2.5 sm:p-3 text-center border-b-4 border-sky-700 shadow-md">
-                <div class="text-2xl sm:text-3xl mb-0.5">🧴🥫</div>
-                <div class="font-bold text-xs sm:text-base leading-tight">TONG BIRU</div>
-                <div class="text-[11px] sm:text-xs bg-sky-600/80 rounded-full px-2 py-0.5 mt-0.5 font-semibold">Anorganik</div>
+            <div class="bg-sky-500 text-white rounded-2xl sm:rounded-3xl p-2 sm:p-3 text-center border-b-4 border-sky-700 shadow-md">
+                <div class="text-xl sm:text-3xl mb-0.5">🧴🥫</div>
+                <div class="font-bold text-[11px] sm:text-base leading-tight">TONG BIRU</div>
+                <div class="text-[10px] sm:text-xs bg-sky-600/80 rounded-full px-1.5 py-0.5 mt-0.5 font-semibold">Anorganik</div>
             </div>
-            <div class="bg-rose-500 text-white rounded-3xl p-2.5 sm:p-3 text-center border-b-4 border-rose-700 shadow-md">
-                <div class="text-2xl sm:text-3xl mb-0.5">🔋💡</div>
-                <div class="font-bold text-xs sm:text-base leading-tight">TONG MERAH</div>
-                <div class="text-[11px] sm:text-xs bg-rose-600/80 rounded-full px-2 py-0.5 mt-0.5 font-semibold">Berbahaya</div>
+            <div class="bg-rose-500 text-white rounded-2xl sm:rounded-3xl p-2 sm:p-3 text-center border-b-4 border-rose-700 shadow-md">
+                <div class="text-xl sm:text-3xl mb-0.5">🔋💡</div>
+                <div class="font-bold text-[11px] sm:text-base leading-tight">TONG MERAH</div>
+                <div class="text-[10px] sm:text-xs bg-rose-600/80 rounded-full px-1.5 py-0.5 mt-0.5 font-semibold">Berbahaya</div>
             </div>
         </div>
 
         <!-- 2 Kartu Pilihan Game Besar -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 w-full max-w-4xl">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5 w-full max-w-4xl">
             <!-- Kartu Game 1 -->
-            <div onclick="openGuideModal(1)" class="cursor-pointer group bg-white rounded-[2rem] p-4 sm:p-5 border-b-8 border-emerald-500 shadow-xl hover:shadow-2xl transition-all flex flex-col items-center text-center relative overflow-hidden">
-                <div class="w-20 h-20 sm:w-24 sm:h-24 bg-emerald-100 rounded-3xl flex items-center justify-center mb-2.5 border-4 border-emerald-300 shadow-inner group-hover:scale-105 transition-transform">
-                    <svg viewBox="0 0 120 120" class="w-16 h-16 sm:w-20 sm:h-20">
+            <div onclick="openGuideModal(1)" class="cursor-pointer group bg-white rounded-[1.75rem] sm:rounded-[2rem] p-4 sm:p-5 border-b-8 border-emerald-500 shadow-xl hover:shadow-2xl transition-all flex flex-col items-center text-center relative overflow-hidden">
+                <div class="w-16 h-16 sm:w-24 sm:h-24 bg-emerald-100 rounded-2xl sm:rounded-3xl flex items-center justify-center mb-2 border-4 border-emerald-300 shadow-inner group-hover:scale-105 transition-transform">
+                    <svg viewBox="0 0 120 120" class="w-12 h-12 sm:w-20 sm:h-20">
                         <circle cx="60" cy="60" r="52" fill="#86efac"/>
                         <path d="M15 82 Q60 65 105 82 L105 105 L15 105 Z" fill="#22c55e"/>
                         <ellipse cx="48" cy="42" rx="7" ry="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
@@ -306,21 +330,21 @@
                         <path d="M55 71 Q60 76 65 71" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
                     </svg>
                 </div>
-                <div class="flex items-center gap-2 mb-1">
+                <div class="flex flex-wrap items-center justify-center gap-1.5 mb-1">
                     <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-300">⏱️ 2 Menit</span>
                     <span class="bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-rose-300">❤️❤️❤️ 3 Nyawa</span>
                 </div>
-                <h2 class="text-2xl sm:text-3xl font-bold text-emerald-800 mb-1">Bersihkan Taman Hewan</h2>
-                <p class="text-slate-600 text-sm sm:text-base font-medium mb-3">Kumpulkan poin terbanyak dalam 2 menit!</p>
-                <button class="btn-bounce w-full bg-emerald-500 group-hover:bg-emerald-400 text-white font-bold text-lg sm:text-xl py-3 px-6 rounded-2xl border-b-4 border-emerald-700 shadow-md min-h-[58px]">
+                <h2 class="text-xl sm:text-3xl font-bold text-emerald-800 mb-1">Bersihkan Taman Hewan</h2>
+                <p class="text-slate-600 text-xs sm:text-base font-medium mb-3">Seret sampah ke tong yang sesuai dalam 2 menit!</p>
+                <button class="btn-bounce w-full bg-emerald-500 group-hover:bg-emerald-400 text-white font-bold text-base sm:text-xl py-2.5 sm:py-3 px-5 rounded-2xl border-b-4 border-emerald-700 shadow-md min-h-[50px] sm:min-h-[58px]">
                     LIHAT PETUNJUK & MAIN ▶
                 </button>
             </div>
 
             <!-- Kartu Game 2 -->
-            <div onclick="openGuideModal(2)" class="cursor-pointer group bg-white rounded-[2rem] p-4 sm:p-5 border-b-8 border-sky-500 shadow-xl hover:shadow-2xl transition-all flex flex-col items-center text-center relative overflow-hidden">
-                <div class="w-20 h-20 sm:w-24 sm:h-24 bg-sky-100 rounded-3xl flex items-center justify-center mb-2.5 border-4 border-sky-300 shadow-inner group-hover:scale-105 transition-transform">
-                    <svg viewBox="0 0 120 120" class="w-16 h-16 sm:w-20 sm:h-20">
+            <div onclick="openGuideModal(2)" class="cursor-pointer group bg-white rounded-[1.75rem] sm:rounded-[2rem] p-4 sm:p-5 border-b-8 border-sky-500 shadow-xl hover:shadow-2xl transition-all flex flex-col items-center text-center relative overflow-hidden">
+                <div class="w-16 h-16 sm:w-24 sm:h-24 bg-sky-100 rounded-2xl sm:rounded-3xl flex items-center justify-center mb-2 border-4 border-sky-300 shadow-inner group-hover:scale-105 transition-transform">
+                    <svg viewBox="0 0 120 120" class="w-12 h-12 sm:w-20 sm:h-20">
                         <circle cx="60" cy="60" r="52" fill="#bae6fd"/>
                         <path d="M10 78 Q35 70 60 78 T110 78 L110 110 L10 110 Z" fill="#0ea5e9"/>
                         <ellipse cx="42" cy="92" rx="13" ry="8" fill="#fb923c"/>
@@ -331,13 +355,13 @@
                         <text x="80" y="77" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="bold">♻️</text>
                     </svg>
                 </div>
-                <div class="flex items-center gap-2 mb-1">
+                <div class="flex flex-wrap items-center justify-center gap-1.5 mb-1">
                     <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-300">⏱️ 2 Menit</span>
                     <span class="bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-rose-300">❤️❤️❤️ 3 Nyawa</span>
                 </div>
-                <h2 class="text-2xl sm:text-3xl font-bold text-sky-800 mb-1">Tangkap Sampah Sungai</h2>
-                <p class="text-slate-600 text-sm sm:text-base font-medium mb-3">Tangkap sampah & jangan sentuh bebek/ikan!</p>
-                <button class="btn-bounce w-full bg-sky-500 group-hover:bg-sky-400 text-white font-bold text-lg sm:text-xl py-3 px-6 rounded-2xl border-b-4 border-sky-700 shadow-md min-h-[58px]">
+                <h2 class="text-xl sm:text-3xl font-bold text-sky-800 mb-1">Tangkap Sampah Sungai</h2>
+                <p class="text-slate-600 text-xs sm:text-base font-medium mb-3">Seret sampah ke tong & jangan sentuh bebek/kura-kura!</p>
+                <button class="btn-bounce w-full bg-sky-500 group-hover:bg-sky-400 text-white font-bold text-base sm:text-xl py-2.5 sm:py-3 px-5 rounded-2xl border-b-4 border-sky-700 shadow-md min-h-[50px] sm:min-h-[58px]">
                     LIHAT PETUNJUK & MAIN ▶
                 </button>
             </div>
@@ -345,56 +369,56 @@
     </main>
 
     <!-- ==================== MODAL PETUNJUK BERMAIN (SEBELUM MULAI) ==================== -->
-    <div id="guideModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-[2.2rem] max-w-2xl w-full p-5 sm:p-6 border-8 border-indigo-400 shadow-2xl my-auto">
+    <div id="guideModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-[1.75rem] sm:rounded-[2.2rem] max-w-2xl w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 border-4 sm:border-8 border-indigo-400 shadow-2xl my-auto">
             <!-- Header Modal Petunjuk -->
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div class="flex items-center gap-2.5">
-                    <span id="guideIcon" class="text-3xl sm:text-4xl">📖</span>
-                    <div>
-                        <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-indigo-600 block">Petunjuk Bermain</span>
-                        <h2 id="guideTitle" class="text-2xl sm:text-3xl font-bold text-slate-800 leading-tight">Bersihkan Taman Hewan</h2>
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="guideIcon" class="text-2xl sm:text-4xl shrink-0">📖</span>
+                    <div class="min-w-0">
+                        <span class="text-[11px] sm:text-sm font-bold uppercase tracking-wider text-indigo-600 block">Petunjuk Bermain</span>
+                        <h2 id="guideTitle" class="text-lg sm:text-3xl font-bold text-slate-800 leading-tight truncate">Bersihkan Taman Hewan</h2>
                     </div>
                 </div>
 
                 <!-- Tombol Dengarkan Penjelasan Suara -->
-                <button id="btnSpeakGuide" onclick="speakCurrentGuide()" class="btn-bounce bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-sm sm:text-base px-4 py-2.5 rounded-2xl border-b-4 border-amber-600 shadow flex items-center gap-1.5 min-h-[48px]">
-                    <span class="text-xl">🗣️</span>
-                    <span>Dengarkan</span>
+                <button id="btnSpeakGuide" onclick="speakCurrentGuide()" class="btn-bounce shrink-0 bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-xs sm:text-base px-3 sm:px-4 py-2 rounded-2xl border-b-4 border-amber-600 shadow flex items-center gap-1 min-h-[44px] sm:min-h-[48px]">
+                    <span id="speakGuideIcon" class="text-lg sm:text-xl">🗣️</span>
+                    <span id="speakGuideLabel">Dengarkan</span>
                 </button>
             </div>
 
             <!-- Kartu 3 Tong Sampah -->
-            <div class="bg-slate-50 rounded-2xl p-3 mb-3 border-2 border-slate-200">
-                <p class="text-sm sm:text-base font-bold text-slate-700 mb-2 text-center">1️⃣ Kenali 3 Warna Tong Sampah:</p>
-                <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="bg-emerald-100 border-2 border-emerald-400 rounded-xl p-2">
-                        <div class="text-xl sm:text-2xl">🍌🍂🐟</div>
-                        <div class="font-bold text-emerald-800 text-xs sm:text-sm">TONG HIJAU</div>
-                        <div class="text-[11px] sm:text-xs text-emerald-700 font-semibold">Organik (Sisa Makanan & Daun)</div>
+            <div class="bg-slate-50 rounded-2xl p-2.5 sm:p-3 mb-3 border-2 border-slate-200">
+                <p class="text-xs sm:text-base font-bold text-slate-700 mb-2 text-center">1️⃣ Kenali 3 Warna Tong Sampah:</p>
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
+                    <div class="bg-emerald-100 border-2 border-emerald-400 rounded-xl p-1.5 sm:p-2">
+                        <div class="text-lg sm:text-2xl">🍌🍂🐟</div>
+                        <div class="font-bold text-emerald-800 text-[11px] sm:text-sm">TONG HIJAU</div>
+                        <div class="text-[10px] sm:text-xs text-emerald-700 font-semibold leading-tight">Organik (Sisa Makanan & Daun)</div>
                     </div>
-                    <div class="bg-sky-100 border-2 border-sky-400 rounded-xl p-2">
-                        <div class="text-xl sm:text-2xl">🧴🥫📦</div>
-                        <div class="font-bold text-sky-800 text-xs sm:text-sm">TONG BIRU</div>
-                        <div class="text-[11px] sm:text-xs text-sky-700 font-semibold">Anorganik (Plastik, Kaleng, Kardus)</div>
+                    <div class="bg-sky-100 border-2 border-sky-400 rounded-xl p-1.5 sm:p-2">
+                        <div class="text-lg sm:text-2xl">🧴🥫📦</div>
+                        <div class="font-bold text-sky-800 text-[11px] sm:text-sm">TONG BIRU</div>
+                        <div class="text-[10px] sm:text-xs text-sky-700 font-semibold leading-tight">Anorganik (Plastik, Kaleng, Kardus)</div>
                     </div>
-                    <div class="bg-rose-100 border-2 border-rose-400 rounded-xl p-2">
-                        <div class="text-xl sm:text-2xl">🔋🥃💡</div>
-                        <div class="font-bold text-rose-800 text-xs sm:text-sm">TONG MERAH</div>
-                        <div class="text-[11px] sm:text-xs text-rose-700 font-semibold">Berbahaya (Baterai, Kaca, Lampu)</div>
+                    <div class="bg-rose-100 border-2 border-rose-400 rounded-xl p-1.5 sm:p-2">
+                        <div class="text-lg sm:text-2xl">🔋🥃💡</div>
+                        <div class="font-bold text-rose-800 text-[11px] sm:text-sm">TONG MERAH</div>
+                        <div class="text-[10px] sm:text-xs text-rose-700 font-semibold leading-tight">Berbahaya (Baterai, Kaca, Lampu)</div>
                     </div>
                 </div>
             </div>
 
             <!-- Langkah Cara Bermain Dinamis Sesuai Game -->
-            <div id="guideStepsContainer" class="space-y-2.5 mb-5"></div>
+            <div id="guideStepsContainer" class="space-y-2 mb-4"></div>
 
             <!-- Tombol Mulai Permainan -->
-            <div class="flex flex-col sm:flex-row gap-2.5">
-                <button id="btnStartFromGuide" onclick="confirmStartGame()" class="btn-bounce flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xl sm:text-2xl py-3.5 px-6 rounded-2xl border-b-4 border-emerald-700 shadow-lg min-h-[62px]">
+            <div class="flex flex-col sm:flex-row gap-2">
+                <button id="btnStartFromGuide" onclick="confirmStartGame()" class="btn-bounce flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg sm:text-2xl py-3 px-5 rounded-2xl border-b-4 border-emerald-700 shadow-lg min-h-[52px] sm:min-h-[62px]">
                     Ayo Mulai Main! 🚀
                 </button>
-                <button onclick="closeGuideModal()" class="btn-bounce bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-base sm:text-lg py-3 px-5 rounded-2xl border-b-4 border-slate-400 min-h-[54px]">
+                <button onclick="closeGuideModal()" class="btn-bounce bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm sm:text-lg py-2.5 px-4 rounded-2xl border-b-4 border-slate-400 min-h-[46px] sm:min-h-[54px]">
                     Kembali
                 </button>
             </div>
@@ -402,29 +426,29 @@
     </div>
 
     <!-- ==================== GAME 1: BERSIHKAN TAMAN HEWAN (120 DETIK + 3 NYAWA) ==================== -->
-    <section id="screenGame1" class="hidden flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pb-4 flex flex-col">
+    <section id="screenGame1" class="hidden flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-4 pb-3 sm:pb-4 flex flex-col">
         <!-- Bar Status: Nyawa Hati, Timer 2 Menit, dan Skor -->
-        <div class="bg-white/95 rounded-3xl p-2.5 sm:p-3 mb-2.5 shadow-md border-2 border-emerald-200 flex items-center justify-between gap-2">
+        <div class="bg-white/95 rounded-2xl sm:rounded-3xl p-2 sm:p-3 mb-2 shadow-md border-2 border-emerald-200 flex items-center justify-between gap-1.5 sm:gap-2">
             <!-- Nyawa 3 Hati -->
-            <div class="flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-2xl border-2 border-rose-200">
-                <span id="g1LivesDisplay" class="text-xl sm:text-2xl tracking-wider">❤️❤️❤️</span>
+            <div class="flex items-center gap-1 bg-rose-50 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl border-2 border-rose-200">
+                <span id="g1LivesDisplay" class="text-base sm:text-2xl tracking-tight sm:tracking-wider">❤️❤️❤️</span>
             </div>
 
             <!-- Timer Mundur 120 Detik -->
-            <div id="g1TimerBox" class="flex items-center gap-1.5 bg-amber-100 px-3.5 py-1.5 rounded-2xl border-2 border-amber-400 font-bold text-amber-900 text-lg sm:text-2xl">
+            <div id="g1TimerBox" class="flex items-center gap-1 bg-amber-100 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl border-2 border-amber-400 font-bold text-amber-900 text-sm sm:text-2xl">
                 <span>⏱️</span>
                 <span id="g1TimerText">02:00</span>
             </div>
 
             <!-- Skor Poin -->
-            <div class="flex items-center gap-1.5 bg-emerald-100 px-3.5 py-1.5 rounded-2xl border-2 border-emerald-400 font-bold text-emerald-900 text-lg sm:text-2xl">
+            <div class="flex items-center gap-1 bg-emerald-100 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl border-2 border-emerald-400 font-bold text-emerald-900 text-sm sm:text-2xl">
                 <span>⭐</span>
                 <span id="g1ScoreText">0</span>
             </div>
         </div>
 
         <!-- Area Kanvas Interaktif Taman -->
-        <div id="g1ParkContainer" class="relative w-full flex-1 min-h-[360px] sm:min-h-[410px] rounded-[2rem] overflow-hidden shadow-xl border-4 border-white select-none">
+        <div id="g1ParkContainer" class="game-arena-portrait relative w-full flex-1 min-h-[320px] sm:min-h-[410px] rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden shadow-xl border-4 border-white select-none">
             <!-- Latar Belakang SVG Taman & Kolam -->
             <svg viewBox="0 0 800 500" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
                 <rect width="800" height="260" fill="#7dd3fc"/>
@@ -449,7 +473,7 @@
             </svg>
 
             <!-- Karakter Hewan 1: Kelinci -->
-            <div id="g1Rabbit" class="park-pet-bob absolute left-[3%] bottom-[21%] w-12 h-15 sm:w-14 sm:h-18 pointer-events-none transition-transform duration-300">
+            <div id="g1Rabbit" class="park-pet-bob absolute left-[3%] bottom-[21%] w-10 h-13 sm:w-14 sm:h-18 pointer-events-none transition-transform duration-300">
                 <svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-md">
                     <ellipse cx="44" cy="34" rx="9" ry="26" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
                     <ellipse cx="44" cy="34" rx="4" ry="18" fill="#fbcfe8"/>
@@ -467,7 +491,7 @@
             </div>
 
             <!-- Karakter Hewan 2: Kucing Lucu di Rumput Taman -->
-            <div id="g1Cat" class="park-pet-bob absolute left-[13%] top-[37%] w-12 h-14 sm:w-14 sm:h-16 pointer-events-none transition-transform duration-300" style="animation-delay: 0.7s;">
+            <div id="g1Cat" class="park-pet-bob absolute left-[13%] top-[37%] w-10 h-12 sm:w-14 sm:h-16 pointer-events-none transition-transform duration-300" style="animation-delay: 0.7s;">
                 <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
                     <path d="M82 88 Q108 78 102 52" stroke="#f59e0b" stroke-width="9" stroke-linecap="round" fill="none"/>
                     <ellipse cx="60" cy="88" rx="24" ry="20" fill="#fbbf24" stroke="#d97706" stroke-width="3"/>
@@ -490,7 +514,7 @@
             </div>
 
             <!-- Karakter Hewan 3: Bebek Berenang di Kolam -->
-            <div id="g1Duck" class="park-pet-bob absolute right-[24%] bottom-[17%] w-14 h-14 sm:w-16 sm:h-16 pointer-events-none transition-transform duration-300" style="animation-delay: 1.2s;">
+            <div id="g1Duck" class="park-pet-bob absolute right-[24%] bottom-[17%] w-11 h-11 sm:w-16 sm:h-16 pointer-events-none transition-transform duration-300" style="animation-delay: 1.2s;">
                 <svg viewBox="0 0 120 110" class="w-full h-full drop-shadow-md">
                     <ellipse cx="60" cy="86" rx="34" ry="8" fill="#e0f2fe" opacity="0.7"/>
                     <ellipse cx="56" cy="70" rx="28" ry="18" fill="#fef08a" stroke="#eab308" stroke-width="3"/>
@@ -503,7 +527,7 @@
             </div>
 
             <!-- Karakter Hewan 4: Ikan di Kolam -->
-            <div id="g1Fish" class="absolute right-[10%] bottom-[11%] w-18 h-14 sm:w-22 sm:h-18 pointer-events-none transition-transform duration-300">
+            <div id="g1Fish" class="absolute right-[10%] bottom-[11%] w-14 h-11 sm:w-22 sm:h-18 pointer-events-none transition-transform duration-300">
                 <svg viewBox="0 0 120 90" class="w-full h-full drop-shadow-md">
                     <polygon points="22,45 4,24 4,66" fill="#f97316"/>
                     <ellipse cx="64" cy="45" rx="40" ry="26" fill="#fb923c" stroke="#ea580c" stroke-width="3"/>
@@ -515,7 +539,7 @@
             </div>
 
             <!-- Kupu-kupu -->
-            <div class="butterfly-active absolute left-[38%] top-[15%] w-12 h-12 sm:w-14 sm:h-14 pointer-events-none">
+            <div class="butterfly-active absolute left-[38%] top-[15%] w-10 h-10 sm:w-14 sm:h-14 pointer-events-none">
                 <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
                     <ellipse cx="32" cy="36" rx="20" ry="16" fill="#f472b6"/>
                     <ellipse cx="68" cy="36" rx="20" ry="16" fill="#f472b6"/>
@@ -526,8 +550,8 @@
             </div>
 
             <!-- Keran Air Bocor (Muncul berkala untuk bonus poin) -->
-            <button id="g1FaucetBtn" onclick="tapFaucet(this)" class="btn-bounce absolute left-[24%] top-[38%] w-20 h-22 flex flex-col items-center justify-center cursor-pointer z-20 focus:outline-none">
-                <svg viewBox="0 0 100 110" class="w-18 h-18 drop-shadow-lg">
+            <button id="g1FaucetBtn" onclick="tapFaucet(this)" class="btn-bounce absolute left-[22%] top-[36%] w-16 h-18 sm:w-20 sm:h-22 flex flex-col items-center justify-center cursor-pointer z-20 focus:outline-none">
+                <svg viewBox="0 0 100 110" class="w-14 h-14 sm:w-18 sm:h-18 drop-shadow-lg">
                     <rect x="10" y="36" width="54" height="16" rx="6" fill="#64748b"/>
                     <rect x="52" y="36" width="16" height="28" rx="6" fill="#64748b"/>
                     <g id="faucetHandle" style="transform-origin: 36px 26px; transition: transform 0.3s ease;">
@@ -538,13 +562,13 @@
                         <path class="water-drip" d="M60 66 Q66 76 60 82 Q54 76 60 66 Z" fill="#38bdf8"/>
                     </g>
                 </svg>
-                <span id="faucetBadge" class="bg-red-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full shadow -mt-2">Tutup (3x)</span>
+                <span id="faucetBadge" class="bg-red-500 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full shadow -mt-2">Tutup (3x)</span>
             </button>
 
             <!-- Tanaman Layu (Muncul berkala untuk bonus poin) -->
-            <button id="g1WiltPlantBtn" onclick="waterWiltedPlant(this)" class="btn-bounce absolute left-[48%] top-[40%] w-20 h-22 flex flex-col items-center justify-center cursor-pointer z-20 focus:outline-none">
-                <div id="wiltPlantVisual" class="text-4xl sm:text-5xl drop-shadow">🥀</div>
-                <span id="wiltPlantBadge" class="bg-sky-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full shadow mt-0.5">Siram! +15</span>
+            <button id="g1WiltPlantBtn" onclick="waterWiltedPlant(this)" class="btn-bounce absolute left-[48%] top-[38%] w-16 h-18 sm:w-20 sm:h-22 flex flex-col items-center justify-center cursor-pointer z-20 focus:outline-none">
+                <div id="wiltPlantVisual" class="text-3xl sm:text-5xl drop-shadow">🥀</div>
+                <span id="wiltPlantBadge" class="bg-sky-500 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full shadow mt-0.5">Siram! +15</span>
             </button>
 
             <!-- Layer Sampah Taman (Terus spawn selama 2 menit) -->
@@ -554,95 +578,97 @@
             <div id="g1MischiefLayer" class="absolute inset-0 pointer-events-none z-25"></div>
 
             <!-- Banner Peringatan Tupai -->
-            <div id="g1SquirrelAlert" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-amber-400 text-amber-950 font-bold text-xs sm:text-base px-4 py-1 rounded-full shadow-lg border-2 border-white whitespace-nowrap animate-bounce">
+            <div id="g1SquirrelAlert" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-35 bg-amber-400 text-amber-950 font-bold text-[11px] sm:text-base px-3 sm:px-4 py-1 rounded-full shadow-lg border-2 border-white whitespace-nowrap animate-bounce">
                 🐿️ Awas Tupai Jahil! Ketuk 2x (+25 Poin)!
             </div>
 
             <!-- Layer Efek Kilau -->
-            <div id="g1EffectsLayer" class="absolute inset-0 pointer-events-none z-30"></div>
+            <div id="g1EffectsLayer" class="absolute inset-0 pointer-events-none z-40"></div>
         </div>
 
         <!-- 3 TONG SAMPAH PILAH DI BAGIAN BAWAH GAME 1 -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mt-3">
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mt-2.5 sm:mt-3">
             <!-- Tong Organik -->
-            <button id="g1Bin-organik" data-bin-game="1" data-category="organik" onclick="selectBin(1, 'organik')" class="bin-card btn-bounce bin-selected bg-emerald-500 hover:bg-emerald-400 text-white rounded-3xl p-2 sm:p-3 border-b-4 border-emerald-700 shadow-lg flex flex-col items-center justify-center min-h-[76px] sm:min-h-[84px]">
-                <div class="flex items-center gap-1.5 text-2xl sm:text-3xl">
+            <button id="g1Bin-organik" data-bin-game="1" data-category="organik" onclick="selectBin(1, 'organik')" class="bin-card btn-bounce bin-selected bg-emerald-500 hover:bg-emerald-400 text-white rounded-2xl sm:rounded-3xl p-1.5 sm:p-3 border-b-4 border-emerald-700 shadow-lg flex flex-col items-center justify-center min-h-[64px] sm:min-h-[84px]">
+                <div class="flex items-center gap-1 text-lg sm:text-3xl">
                     <span>🗑️</span><span>🍌</span>
                 </div>
-                <span class="font-bold text-sm sm:text-lg tracking-wide mt-0.5">ORGANIK</span>
-                <span class="text-[11px] sm:text-xs bg-emerald-700/60 px-2 py-0.2 rounded-full">Tong Hijau</span>
+                <span class="font-bold text-xs sm:text-lg tracking-wide mt-0.5">ORGANIK</span>
+                <span class="text-[10px] sm:text-xs bg-emerald-700/60 px-2 rounded-full">Tong Hijau</span>
             </button>
 
             <!-- Tong Anorganik -->
-            <button id="g1Bin-anorganik" data-bin-game="1" data-category="anorganik" onclick="selectBin(1, 'anorganik')" class="bin-card btn-bounce bg-sky-500 hover:bg-sky-400 text-white rounded-3xl p-2 sm:p-3 border-b-4 border-sky-700 shadow-lg flex flex-col items-center justify-center min-h-[76px] sm:min-h-[84px]">
-                <div class="flex items-center gap-1.5 text-2xl sm:text-3xl">
+            <button id="g1Bin-anorganik" data-bin-game="1" data-category="anorganik" onclick="selectBin(1, 'anorganik')" class="bin-card btn-bounce bg-sky-500 hover:bg-sky-400 text-white rounded-2xl sm:rounded-3xl p-1.5 sm:p-3 border-b-4 border-sky-700 shadow-lg flex flex-col items-center justify-center min-h-[64px] sm:min-h-[84px]">
+                <div class="flex items-center gap-1 text-lg sm:text-3xl">
                     <span>🗑️</span><span>🧴</span>
                 </div>
-                <span class="font-bold text-sm sm:text-lg tracking-wide mt-0.5">ANORGANIK</span>
-                <span class="text-[11px] sm:text-xs bg-sky-700/60 px-2 py-0.2 rounded-full">Tong Biru</span>
+                <span class="font-bold text-xs sm:text-lg tracking-wide mt-0.5">ANORGANIK</span>
+                <span class="text-[10px] sm:text-xs bg-sky-700/60 px-2 rounded-full">Tong Biru</span>
             </button>
 
             <!-- Tong Berbahaya -->
-            <button id="g1Bin-berbahaya" data-bin-game="1" data-category="berbahaya" onclick="selectBin(1, 'berbahaya')" class="bin-card btn-bounce bg-rose-500 hover:bg-rose-400 text-white rounded-3xl p-2 sm:p-3 border-b-4 border-rose-700 shadow-lg flex flex-col items-center justify-center min-h-[76px] sm:min-h-[84px]">
-                <div class="flex items-center gap-1.5 text-2xl sm:text-3xl">
+            <button id="g1Bin-berbahaya" data-bin-game="1" data-category="berbahaya" onclick="selectBin(1, 'berbahaya')" class="bin-card btn-bounce bg-rose-500 hover:bg-rose-400 text-white rounded-2xl sm:rounded-3xl p-1.5 sm:p-3 border-b-4 border-rose-700 shadow-lg flex flex-col items-center justify-center min-h-[64px] sm:min-h-[84px]">
+                <div class="flex items-center gap-1 text-lg sm:text-3xl">
                     <span>🗑️</span><span>🔋</span>
                 </div>
-                <span class="font-bold text-sm sm:text-lg tracking-wide mt-0.5">BERBAHAYA</span>
-                <span class="text-[11px] sm:text-xs bg-rose-700/60 px-2 py-0.2 rounded-full">Tong Merah</span>
+                <span class="font-bold text-xs sm:text-lg tracking-wide mt-0.5">BERBAHAYA</span>
+                <span class="text-[10px] sm:text-xs bg-rose-700/60 px-2 rounded-full">Tong Merah</span>
             </button>
         </div>
     </section>
 
     <!-- ==================== GAME 2: TANGKAP SAMPAH SUNGAI (120 DETIK + 3 NYAWA) ==================== -->
-    <section id="screenGame2" class="hidden flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pb-4 flex flex-col">
+    <section id="screenGame2" class="hidden flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-4 pb-3 sm:pb-4 flex flex-col">
         <!-- Bar Status: Nyawa Hati, Timer 2 Menit, dan Skor -->
-        <div class="bg-white/95 rounded-3xl p-2.5 sm:p-3 mb-2.5 shadow-md border-2 border-sky-200 flex items-center justify-between gap-2">
+        <div class="bg-white/95 rounded-2xl sm:rounded-3xl p-2 sm:p-3 mb-2 shadow-md border-2 border-sky-200 flex items-center justify-between gap-1.5 sm:gap-2">
             <!-- Nyawa 3 Hati -->
-            <div class="flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-2xl border-2 border-rose-200">
-                <span id="g2LivesDisplay" class="text-xl sm:text-2xl tracking-wider">❤️❤️❤️</span>
+            <div class="flex items-center gap-1 bg-rose-50 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl border-2 border-rose-200">
+                <span id="g2LivesDisplay" class="text-base sm:text-2xl tracking-tight sm:tracking-wider">❤️❤️❤️</span>
             </div>
 
             <!-- Timer Mundur 120 Detik -->
-            <div id="g2TimerBox" class="flex items-center gap-1.5 bg-amber-100 px-3.5 py-1.5 rounded-2xl border-2 border-amber-400 font-bold text-amber-900 text-lg sm:text-2xl">
+            <div id="g2TimerBox" class="flex items-center gap-1 bg-amber-100 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl border-2 border-amber-400 font-bold text-amber-900 text-sm sm:text-2xl">
                 <span>⏱️</span>
                 <span id="g2TimerText">02:00</span>
             </div>
 
             <!-- Skor Poin -->
-            <div class="flex items-center gap-1.5 bg-sky-100 px-3.5 py-1.5 rounded-2xl border-2 border-sky-400 font-bold text-sky-900 text-lg sm:text-2xl">
+            <div class="flex items-center gap-1 bg-sky-100 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl border-2 border-sky-400 font-bold text-sky-900 text-sm sm:text-2xl">
                 <span>⭐</span>
                 <span id="g2ScoreText">0</span>
             </div>
         </div>
 
         <!-- Area Permainan Sungai -->
-        <div id="g2Playfield" class="relative w-full flex-1 min-h-[360px] sm:min-h-[410px] rounded-[2rem] overflow-hidden shadow-xl border-4 border-white bg-gradient-to-b from-sky-300 via-sky-200 to-emerald-100 select-none">
+        <div id="g2Playfield" class="game-arena-portrait relative w-full flex-1 min-h-[320px] sm:min-h-[410px] rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden shadow-xl border-4 border-white bg-gradient-to-b from-sky-300 via-sky-200 to-emerald-100 select-none">
             <!-- Jembatan Kayu di Atas -->
-            <div class="absolute top-0 inset-x-0 h-11 bg-amber-700/90 border-b-4 border-amber-900 flex items-center justify-around px-4 z-10 shadow-md">
-                <div class="w-4 h-6 bg-amber-900 rounded"></div>
-                <div class="w-4 h-6 bg-amber-900 rounded"></div>
-                <div class="w-4 h-6 bg-amber-900 rounded"></div>
-                <div class="w-4 h-6 bg-amber-900 rounded"></div>
-                <div class="w-4 h-6 bg-amber-900 rounded"></div>
+            <div class="absolute top-0 inset-x-0 h-9 sm:h-11 bg-amber-700/90 border-b-4 border-amber-900 flex items-center justify-around px-3 sm:px-4 z-10 shadow-md">
+                <div class="w-3.5 sm:w-4 h-5 sm:h-6 bg-amber-900 rounded"></div>
+                <div class="w-3.5 sm:w-4 h-5 sm:h-6 bg-amber-900 rounded"></div>
+                <div class="w-3.5 sm:w-4 h-5 sm:h-6 bg-amber-900 rounded"></div>
+                <div class="w-3.5 sm:w-4 h-5 sm:h-6 bg-amber-900 rounded"></div>
+                <div class="w-3.5 sm:w-4 h-5 sm:h-6 bg-amber-900 rounded"></div>
             </div>
 
             <!-- Layer Sampah Jatuh -->
             <div id="g2TrashLayer" class="absolute inset-0 z-20"></div>
 
-            <!-- Layer Bebek & Ikan Sungai yang Harus Dilindungi (Sentuh = -1 Nyawa!) -->
-            <div id="g2WildlifeLayer" class="absolute inset-0 z-25 pointer-events-none"></div>
-
             <!-- Sungai Biru di Bagian Bawah -->
-            <div id="g2RiverZone" class="absolute bottom-0 inset-x-0 h-24 sm:h-28 bg-gradient-to-b from-sky-500 to-blue-600 border-t-4 border-sky-300 z-10 overflow-hidden">
-                <div class="river-wave flex gap-6 text-sky-200/60 text-2xl font-bold pt-1 px-2 whitespace-nowrap">
+            <div id="g2RiverZone" class="absolute bottom-0 inset-x-0 h-24 sm:h-28 bg-gradient-to-b from-sky-500 via-blue-500 to-blue-700 border-t-4 border-sky-300 z-15 overflow-hidden">
+                <div class="river-wave flex gap-6 text-sky-200/60 text-lg sm:text-2xl font-bold pt-0.5 px-2 whitespace-nowrap">
                     <span>〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️</span>
                 </div>
-                <div id="g2RiverFish1" class="absolute left-[12%] bottom-3 text-3xl sm:text-4xl transition-transform duration-300">🐠</div>
-                <div id="g2RiverFish2" class="absolute right-[14%] bottom-4 text-3xl sm:text-4xl transition-transform duration-300">🐟</div>
+                <!-- Layer Ikan-ikan Berenang di Bawah Permukaan Sungai -->
+                <div id="g2FishLayer" class="absolute inset-0 pointer-events-none z-10"></div>
+                <div id="g2RiverRipple1" class="absolute left-[12%] bottom-2 text-sky-100/70 text-base sm:text-xl font-bold tracking-widest transition-transform duration-300">〰️〰️</div>
+                <div id="g2RiverRipple2" class="absolute right-[12%] bottom-2.5 text-sky-100/70 text-base sm:text-xl font-bold tracking-widest transition-transform duration-300">〰️〰️</div>
             </div>
 
+            <!-- Layer Bebek & Kura-kura Sungai yang Mengapung Pas di Atas Air (Sentuh = -1 Nyawa!) -->
+            <div id="g2WildlifeLayer" class="absolute inset-0 z-30 pointer-events-none"></div>
+
             <!-- Banner Reaksi Singkat -->
-            <div id="g2FeedbackBanner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-40 bg-white/95 px-5 py-1.5 rounded-full shadow-lg border-4 border-amber-400 text-base sm:text-xl font-bold text-emerald-700 whitespace-nowrap">
+            <div id="g2FeedbackBanner" class="hidden absolute top-12 sm:top-14 left-1/2 -translate-x-1/2 z-40 bg-white/95 px-4 sm:px-5 py-1 sm:py-1.5 rounded-full shadow-lg border-4 border-amber-400 text-xs sm:text-xl font-bold text-emerald-700 whitespace-nowrap">
                 HEBAT! +10 ⭐
             </div>
 
@@ -651,88 +677,87 @@
         </div>
 
         <!-- 3 KERANJANG PILAH DI BAGIAN BAWAH GAME 2 -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mt-3">
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mt-2.5 sm:mt-3">
             <!-- Keranjang Organik -->
-            <button id="g2Bin-organik" data-bin-game="2" data-category="organik" onclick="selectBin(2, 'organik')" class="bin-card btn-bounce bin-selected bg-emerald-500 hover:bg-emerald-400 text-white rounded-3xl p-2 sm:p-3 border-b-4 border-emerald-700 shadow-lg flex flex-col items-center justify-center min-h-[76px] sm:min-h-[84px]">
-                <div class="flex items-center gap-1.5 text-2xl sm:text-3xl">
+            <button id="g2Bin-organik" data-bin-game="2" data-category="organik" onclick="selectBin(2, 'organik')" class="bin-card btn-bounce bin-selected bg-emerald-500 hover:bg-emerald-400 text-white rounded-2xl sm:rounded-3xl p-1.5 sm:p-3 border-b-4 border-emerald-700 shadow-lg flex flex-col items-center justify-center min-h-[64px] sm:min-h-[84px]">
+                <div class="flex items-center gap-1 text-lg sm:text-3xl">
                     <span>♻️</span><span>🍎</span>
                 </div>
-                <span class="font-bold text-sm sm:text-lg tracking-wide mt-0.5">ORGANIK</span>
-                <span class="text-[11px] sm:text-xs bg-emerald-700/60 px-2 py-0.2 rounded-full">Tong Hijau</span>
+                <span class="font-bold text-xs sm:text-lg tracking-wide mt-0.5">ORGANIK</span>
+                <span class="text-[10px] sm:text-xs bg-emerald-700/60 px-2 rounded-full">Tong Hijau</span>
             </button>
 
             <!-- Keranjang Anorganik -->
-            <button id="g2Bin-anorganik" data-bin-game="2" data-category="anorganik" onclick="selectBin(2, 'anorganik')" class="bin-card btn-bounce bg-sky-500 hover:bg-sky-400 text-white rounded-3xl p-2 sm:p-3 border-b-4 border-sky-700 shadow-lg flex flex-col items-center justify-center min-h-[76px] sm:min-h-[84px]">
-                <div class="flex items-center gap-1.5 text-2xl sm:text-3xl">
+            <button id="g2Bin-anorganik" data-bin-game="2" data-category="anorganik" onclick="selectBin(2, 'anorganik')" class="bin-card btn-bounce bg-sky-500 hover:bg-sky-400 text-white rounded-2xl sm:rounded-3xl p-1.5 sm:p-3 border-b-4 border-sky-700 shadow-lg flex flex-col items-center justify-center min-h-[64px] sm:min-h-[84px]">
+                <div class="flex items-center gap-1 text-lg sm:text-3xl">
                     <span>♻️</span><span>🥫</span>
                 </div>
-                <span class="font-bold text-sm sm:text-lg tracking-wide mt-0.5">ANORGANIK</span>
-                <span class="text-[11px] sm:text-xs bg-sky-700/60 px-2 py-0.2 rounded-full">Tong Biru</span>
+                <span class="font-bold text-xs sm:text-lg tracking-wide mt-0.5">ANORGANIK</span>
+                <span class="text-[10px] sm:text-xs bg-sky-700/60 px-2 rounded-full">Tong Biru</span>
             </button>
 
             <!-- Keranjang Berbahaya -->
-            <button id="g2Bin-berbahaya" data-bin-game="2" data-category="berbahaya" onclick="selectBin(2, 'berbahaya')" class="bin-card btn-bounce bg-rose-500 hover:bg-rose-400 text-white rounded-3xl p-2 sm:p-3 border-b-4 border-rose-700 shadow-lg flex flex-col items-center justify-center min-h-[76px] sm:min-h-[84px]">
-                <div class="flex items-center gap-1.5 text-2xl sm:text-3xl">
+            <button id="g2Bin-berbahaya" data-bin-game="2" data-category="berbahaya" onclick="selectBin(2, 'berbahaya')" class="bin-card btn-bounce bg-rose-500 hover:bg-rose-400 text-white rounded-2xl sm:rounded-3xl p-1.5 sm:p-3 border-b-4 border-rose-700 shadow-lg flex flex-col items-center justify-center min-h-[64px] sm:min-h-[84px]">
+                <div class="flex items-center gap-1 text-lg sm:text-3xl">
                     <span>♻️</span><span>🧪</span>
                 </div>
-                <span class="font-bold text-sm sm:text-lg tracking-wide mt-0.5">BERBAHAYA</span>
-                <span class="text-[11px] sm:text-xs bg-rose-700/60 px-2 py-0.2 rounded-full">Tong Merah</span>
+                <span class="font-bold text-xs sm:text-lg tracking-wide mt-0.5">BERBAHAYA</span>
+                <span class="text-[10px] sm:text-xs bg-rose-700/60 px-2 rounded-full">Tong Merah</span>
             </button>
         </div>
     </section>
 
     <!-- ==================== NOTIFIKASI EDUKATIF SAAT SALAH TONG (-1 NYAWA) ==================== -->
-    <div id="wrongBinModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
-        <div id="wrongBinCard" class="bg-white rounded-[2rem] max-w-md w-full p-6 text-center border-8 border-rose-400 shadow-2xl">
-            <div class="inline-flex items-center gap-1.5 bg-rose-100 text-rose-700 font-bold text-sm sm:text-base px-4 py-1 rounded-full border-2 border-rose-300 mb-3">
-                <span>💔 Nyawa Berkurang 1!</span>
-                <span id="wrongModalLivesLeft">Sisa: ❤️❤️</span>
+    <div id="wrongBinModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div id="wrongBinCard" class="bg-white rounded-[1.75rem] sm:rounded-[2rem] max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 text-center border-4 sm:border-8 border-amber-400 shadow-2xl my-auto">
+            <div id="wrongTrashPreview" class="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-3 bg-amber-50 rounded-3xl p-2 border-4 border-amber-200 flex items-center justify-center"></div>
+            <h3 id="wrongModalHeading" class="text-xl sm:text-3xl font-bold text-amber-600 mb-1">Yuk, Perhatikan Tongnya! 🤔</h3>
+            <div class="inline-block bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm px-3.5 py-1 rounded-full border border-rose-300 mb-2">
+                💔 Nyawa Berkurang 1!
             </div>
-            <div id="wrongTrashPreview" class="w-24 h-24 mx-auto mb-3 bg-amber-50 rounded-3xl p-2 border-4 border-amber-200 flex items-center justify-center"></div>
-            <h3 id="wrongModalHeading" class="text-2xl sm:text-3xl font-bold text-amber-600 mb-2">Ups, Salah Tong! 🤔</h3>
-            <p id="wrongModalMessage" class="text-lg sm:text-xl font-semibold text-slate-700 leading-snug mb-5">
-                Kulit Pisang adalah sampah ORGANIK, masukkan ke Tong Hijau ya!
+            <p id="wrongModalMessage" class="text-base sm:text-xl font-semibold text-slate-700 leading-snug mb-5">
+                Kulit Pisang adalah sampah ORGANIK, seret ke Tong Hijau ya!
             </p>
-            <button onclick="closeWrongBinModal()" class="btn-bounce w-full bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-xl sm:text-2xl py-3.5 px-6 rounded-2xl border-b-4 border-amber-600 shadow-md min-h-[64px]">
+            <button onclick="closeWrongBinModal()" class="btn-bounce w-full bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-lg sm:text-2xl py-3 px-6 rounded-2xl border-b-4 border-amber-600 shadow-md min-h-[54px] sm:min-h-[64px]">
                 Lanjut Main! 👍
             </button>
         </div>
     </div>
 
     <!-- ==================== MODAL SELESAI BERMAIN & HASIL SKOR ==================== -->
-    <div id="endGameModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-[2.5rem] max-w-lg w-full p-5 sm:p-7 text-center border-8 border-amber-300 shadow-2xl relative overflow-hidden my-auto">
-            <div id="endModalEmoji" class="text-5xl sm:text-6xl mb-2">🏆🌟</div>
-            <h2 id="endModalTitle" class="text-2xl sm:text-4xl font-bold text-emerald-700 mb-1">WAKTU HABIS! HEBAT!</h2>
-            <p id="endModalSubtitle" class="text-slate-600 font-bold text-base sm:text-lg mb-4">Kamu sudah berjuang menjaga kebersihan!</p>
+    <div id="endGameModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-[1.75rem] sm:rounded-[2.5rem] max-w-lg w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-7 text-center border-4 sm:border-8 border-amber-300 shadow-2xl relative my-auto">
+            <div id="endModalEmoji" class="text-4xl sm:text-6xl mb-1.5">🏆🌟</div>
+            <h2 id="endModalTitle" class="text-xl sm:text-4xl font-bold text-emerald-700 mb-1">WAKTU HABIS! HEBAT!</h2>
+            <p id="endModalSubtitle" class="text-slate-600 font-bold text-xs sm:text-lg mb-3 sm:mb-4">Kamu sudah berjuang menjaga kebersihan!</p>
 
             <!-- Kartu Ringkasan Skor Pemain -->
-            <div class="bg-gradient-to-br from-amber-50 to-emerald-50 rounded-3xl p-4 border-4 border-amber-300 mb-4">
-                <div class="flex items-center justify-center gap-2 mb-1">
-                    <span id="endPlayerAvatar" class="text-3xl">🐰</span>
-                    <span id="endPlayerName" class="text-xl sm:text-2xl font-bold text-slate-800">Budi</span>
+            <div class="bg-gradient-to-br from-amber-50 to-emerald-50 rounded-2xl sm:rounded-3xl p-3 sm:p-4 border-4 border-amber-300 mb-3 sm:mb-4">
+                <div class="flex items-center justify-center gap-2 mb-0.5">
+                    <span id="endPlayerAvatar" class="text-2xl sm:text-3xl">🐰</span>
+                    <span id="endPlayerName" class="text-lg sm:text-2xl font-bold text-slate-800">Budi</span>
                 </div>
-                <div class="text-sm font-bold text-slate-500 uppercase tracking-wider">Skor Akhir Kamu</div>
-                <div id="endFinalScore" class="text-4xl sm:text-5xl font-bold text-emerald-600 my-1">120 Poin</div>
-                <div id="endRankBadge" class="inline-block bg-amber-400 text-amber-950 font-bold text-sm sm:text-base px-4 py-1 rounded-full shadow-sm mt-1">
+                <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Skor Akhir Kamu</div>
+                <div id="endFinalScore" class="text-3xl sm:text-5xl font-bold text-emerald-600 my-0.5">120 Poin</div>
+                <div id="endRankBadge" class="inline-block bg-amber-400 text-amber-950 font-bold text-xs sm:text-base px-3.5 py-1 rounded-full shadow-sm mt-1">
                     🥇 Peringkat #1 di Kelas!
                 </div>
             </div>
 
             <!-- Mini Papan Juara Top 3 di Layar Selesai -->
-            <div class="bg-slate-50 rounded-2xl p-3 border-2 border-slate-200 mb-5 text-left">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="font-bold text-sm sm:text-base text-slate-700">🏆 3 Juara Tertinggi:</span>
+            <div class="bg-slate-50 rounded-2xl p-2.5 sm:p-3 border-2 border-slate-200 mb-4 text-left">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-bold text-xs sm:text-base text-slate-700">🏆 3 Juara Tertinggi:</span>
                     <button id="btnViewFullBoardEnd" class="text-xs sm:text-sm font-bold text-indigo-600 underline">Lihat Semua</button>
                 </div>
                 <div id="endMiniLeaderboard" class="space-y-1.5"></div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button id="btnPlayAgain" class="btn-bounce w-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg sm:text-xl py-3.5 px-5 rounded-2xl border-b-4 border-emerald-700 shadow-lg min-h-[60px]">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button id="btnPlayAgain" class="btn-bounce w-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-base sm:text-xl py-3 px-4 rounded-2xl border-b-4 border-emerald-700 shadow-lg min-h-[50px] sm:min-h-[60px]">
                     Main Lagi 🔄
                 </button>
-                <button onclick="goToMenu()" class="btn-bounce w-full bg-sky-500 hover:bg-sky-400 text-white font-bold text-lg sm:text-xl py-3.5 px-5 rounded-2xl border-b-4 border-sky-700 shadow-lg min-h-[60px]">
+                <button onclick="goToMenu()" class="btn-bounce w-full bg-sky-500 hover:bg-sky-400 text-white font-bold text-base sm:text-xl py-3 px-4 rounded-2xl border-b-4 border-sky-700 shadow-lg min-h-[50px] sm:min-h-[60px]">
                     Ganti Pemain 🏠
                 </button>
             </div>
@@ -741,35 +766,35 @@
     </div>
 
     <!-- ==================== MODAL PAPAN JUARA LENGKAP (LEADERBOARD) ==================== -->
-    <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-[2.2rem] max-w-lg w-full p-5 sm:p-6 border-8 border-amber-400 shadow-2xl my-auto">
+    <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-[1.75rem] sm:rounded-[2.2rem] max-w-lg w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 border-4 sm:border-8 border-amber-400 shadow-2xl my-auto">
             <div class="flex items-center justify-between mb-3">
                 <div class="flex items-center gap-2">
-                    <span class="text-3xl">🏆</span>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-amber-800">Papan Juara Kelas</h2>
+                    <span class="text-2xl sm:text-3xl">🏆</span>
+                    <h2 class="text-xl sm:text-3xl font-bold text-amber-800">Papan Juara Kelas</h2>
                 </div>
-                <button onclick="closeLeaderboardModal()" class="btn-bounce w-11 h-11 rounded-2xl bg-slate-200 hover:bg-slate-300 font-bold text-xl text-slate-700 flex items-center justify-center">✕</button>
+                <button onclick="closeLeaderboardModal()" class="btn-bounce w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-slate-200 hover:bg-slate-300 font-bold text-lg sm:text-xl text-slate-700 flex items-center justify-center">✕</button>
             </div>
 
             <!-- Tab Pilihan Game di Leaderboard -->
             <div class="grid grid-cols-2 gap-2 mb-4 bg-slate-100 p-1.5 rounded-2xl">
-                <button id="lbTab1" onclick="switchLeaderboardTab(1)" class="py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base bg-emerald-500 text-white shadow">
+                <button id="lbTab1" onclick="switchLeaderboardTab(1)" class="py-2 px-3 rounded-xl font-bold text-xs sm:text-base bg-emerald-500 text-white shadow">
                     🌳 Taman Hewan
                 </button>
-                <button id="lbTab2" onclick="switchLeaderboardTab(2)" class="py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base text-slate-600">
+                <button id="lbTab2" onclick="switchLeaderboardTab(2)" class="py-2 px-3 rounded-xl font-bold text-xs sm:text-base text-slate-600">
                     🌊 Sampah Sungai
                 </button>
             </div>
 
             <!-- Daftar Peringkat -->
-            <div id="leaderboardListContainer" class="max-h-72 overflow-y-auto space-y-2 mb-4 pr-1"></div>
+            <div id="leaderboardListContainer" class="max-h-60 sm:max-h-72 overflow-y-auto space-y-2 mb-4 pr-1"></div>
 
             <!-- Tombol Bawah: Tutup & Reset Skor Guru -->
             <div class="flex items-center justify-between gap-2 pt-2 border-t-2 border-slate-100">
-                <button id="btnResetScores" onclick="handleResetLeaderboard()" class="btn-bounce bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-rose-300">
+                <button id="btnResetScores" onclick="handleResetLeaderboard()" class="btn-bounce bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl border border-rose-300">
                     🗑️ Reset Skor (Guru)
                 </button>
-                <button onclick="closeLeaderboardModal()" class="btn-bounce bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-base sm:text-lg px-6 py-2.5 rounded-2xl border-b-4 border-amber-600 shadow">
+                <button onclick="closeLeaderboardModal()" class="btn-bounce bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-sm sm:text-lg px-5 py-2 rounded-2xl border-b-4 border-amber-600 shadow">
                     Tutup 👍
                 </button>
             </div>
@@ -787,7 +812,6 @@
         };
 
         const TRASH_CATALOG = {
-            // --- ORGANIK (TONG HIJAU) ---
             banana: {
                 name: 'Kulit Pisang',
                 category: 'organik',
@@ -828,8 +852,6 @@
                         <polygon points="62,30 72,40 62,50" fill="#f8fafc" stroke="#64748b" stroke-width="2.5"/>
                       </svg>`
             },
-
-            // --- ANORGANIK (TONG BIRU) ---
             bottle: {
                 name: 'Botol Plastik',
                 category: 'anorganik',
@@ -865,8 +887,6 @@
                         <circle cx="40" cy="46" r="7" fill="#38bdf8" opacity="0.6"/>
                       </svg>`
             },
-
-            // --- BERBAHAYA / B3 (TONG MERAH) ---
             battery: {
                 name: 'Baterai Bekas',
                 category: 'berbahaya',
@@ -1005,11 +1025,11 @@
             const tab2 = document.getElementById('lbTab2');
 
             if (gameNum === 1) {
-                tab1.className = 'py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base bg-emerald-500 text-white shadow';
-                tab2.className = 'py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base text-slate-600';
+                tab1.className = 'py-2 px-3 rounded-xl font-bold text-xs sm:text-base bg-emerald-500 text-white shadow';
+                tab2.className = 'py-2 px-3 rounded-xl font-bold text-xs sm:text-base text-slate-600';
             } else {
-                tab1.className = 'py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base text-slate-600';
-                tab2.className = 'py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base bg-sky-500 text-white shadow';
+                tab1.className = 'py-2 px-3 rounded-xl font-bold text-xs sm:text-base text-slate-600';
+                tab2.className = 'py-2 px-3 rounded-xl font-bold text-xs sm:text-base bg-sky-500 text-white shadow';
             }
 
             renderLeaderboardList(gameNum);
@@ -1025,7 +1045,7 @@
                     <div class="text-center py-8 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300">
                         <div class="text-4xl mb-2">🌟</div>
                         <p class="font-bold text-slate-600 text-base sm:text-lg">Belum ada skor tersimpan.</p>
-                        <p class="text-slate-500 text-sm">Ayo jadi juara pertama di kelas!</p>
+                        <p class="text-slate-500 text-sm">Ayo jadi juara pertama!</p>
                     </div>
                 `;
                 return;
@@ -1043,13 +1063,13 @@
                     : 'bg-white border-slate-200';
 
                 return `
-                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 ${rowBg}">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-xl sm:text-2xl font-bold w-8 text-center">${badge}</span>
-                            <span class="text-2xl sm:text-3xl">${item.avatar}</span>
-                            <span class="font-bold text-base sm:text-lg text-slate-800">${escapeHTML(item.name)}</span>
+                    <div class="flex items-center justify-between px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl border-2 ${rowBg}">
+                        <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                            <span class="text-lg sm:text-2xl font-bold w-7 sm:w-8 text-center shrink-0">${badge}</span>
+                            <span class="text-xl sm:text-3xl shrink-0">${item.avatar}</span>
+                            <span class="font-bold text-sm sm:text-lg text-slate-800 truncate">${escapeHTML(item.name)}</span>
                         </div>
-                        <span class="font-bold text-base sm:text-lg text-emerald-700 bg-white px-3 py-1 rounded-xl border border-emerald-200 shadow-2xs">
+                        <span class="font-bold text-xs sm:text-lg text-emerald-700 bg-white px-2.5 sm:px-3 py-1 rounded-xl border border-emerald-200 shadow-2xs shrink-0">
                             ${item.score} Poin
                         </span>
                     </div>
@@ -1062,7 +1082,7 @@
             if (!resetConfirmPending) {
                 resetConfirmPending = true;
                 btn.textContent = '⚠️ Klik Sekali Lagi untuk Hapus!';
-                btn.className = 'btn-bounce bg-rose-600 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow';
+                btn.className = 'btn-bounce bg-rose-600 text-white font-bold text-xs sm:text-sm px-3 py-2 rounded-xl shadow';
                 if (resetConfirmTimeout) clearTimeout(resetConfirmTimeout);
                 resetConfirmTimeout = setTimeout(() => {
                     resetConfirmPending = false;
@@ -1081,7 +1101,7 @@
         function updateResetButtonUI() {
             const btn = document.getElementById('btnResetScores');
             btn.textContent = '🗑️ Reset Skor (Guru)';
-            btn.className = 'btn-bounce bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-rose-300';
+            btn.className = 'btn-bounce bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl border border-rose-300';
         }
 
         function escapeHTML(str) {
@@ -1096,7 +1116,6 @@
         let audioCtx = null;
         let isMuted = false;
 
-        // --- Pengaturan Musik Latar Ceria ---
         let isBgMusicOn = true;
         let bgMusicTimer = null;
         let bgMusicStep = 0;
@@ -1199,13 +1218,13 @@
             if (isBgMusicOn) {
                 icon.textContent = '🎵';
                 text.textContent = 'Musik';
-                btn.className = 'btn-bounce bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm sm:text-lg px-3.5 sm:px-4 py-2 rounded-3xl border-b-4 border-emerald-700 shadow-lg flex items-center gap-1.5 min-h-[54px]';
+                btn.className = 'btn-bounce bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-lg px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-2xl sm:rounded-3xl border-b-4 border-emerald-700 shadow-lg flex items-center gap-1 min-h-[44px] sm:min-h-[54px]';
                 initAudio();
                 startBgMusicLoop();
             } else {
                 icon.textContent = '🔇';
                 text.textContent = 'Musik Mati';
-                btn.className = 'btn-bounce bg-slate-200 hover:bg-slate-300 text-slate-600 font-bold text-sm sm:text-lg px-3.5 sm:px-4 py-2 rounded-3xl border-b-4 border-slate-400 shadow-lg flex items-center gap-1.5 min-h-[54px]';
+                btn.className = 'btn-bounce bg-slate-200 hover:bg-slate-300 text-slate-600 font-bold text-xs sm:text-lg px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-2xl sm:rounded-3xl border-b-4 border-slate-400 shadow-lg flex items-center gap-1 min-h-[44px] sm:min-h-[54px]';
                 stopBgMusicLoop();
             }
         }
@@ -1218,7 +1237,7 @@
             if (isMuted) {
                 icon.textContent = '🔇';
                 text.textContent = 'Suara Mati';
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                stopSpeechGuide();
             } else {
                 icon.textContent = '🔊';
                 text.textContent = 'Suara';
@@ -1374,63 +1393,123 @@
         }
 
         /* =====================================================================
-           4. LAYAR PETUNJUK BERMAIN (DENGAN PEMBACA SUARA INDONESIA)
+           4. LAYAR PETUNJUK BERMAIN (SUARA PEREMPUAN EKSPRESIF & INTERAKTIF)
            ===================================================================== */
         let pendingGameToStart = 1;
         let isGuideReopenInGame = false;
+        let isSpeakingGuide = false;
 
         const GUIDE_CONTENT = {
             1: {
                 icon: '🌳',
                 title: 'Bersihkan Taman Hewan',
-                speech: 'Cara bermain Bersihkan Taman Hewan. Kamu punya waktu dua menit dan tiga nyawa hati. Pertama, pilih warna tong sampah yang sesuai lalu ketuk sampahnya, atau seret sampah langsung ke tong. Jika salah tong, nyawa berkurang satu. Kedua, gosok noda lengket tiga kali dan tutup keran bocor untuk bonus poin. Ketiga, ketuk tupai jahil dua kali sebelum dia menjatuhkan sampah baru!',
+                speechSegments: [
+                    'Halo teman hebat! Yuk kita bersihkan taman hewan bersama-sama!',
+                    'Kamu punya waktu dua menit dan tiga hati nyawa. Seret sampah ke tong yang sesuai ya! Tong hijau untuk organik, tong biru untuk anorganik, dan tong merah untuk sampah berbahaya.',
+                    'Awas, kalau salah tempat sampah, nyawamu berkurang satu. Jangan lupa tutup keran bocor dan siram bunga layu untuk bonus poin!',
+                    'Eh, ada tupai jahil lewat! Ketuk dua kali ya sebelum dia menjatuhkan sampah. Semangat!'
+                ],
                 steps: [
                     {
                         emoji: '⏱️❤️',
                         bg: 'bg-amber-50 border-amber-300',
                         title: '2️⃣ Waktu 2 Menit & 3 Nyawa Hati:',
-                        desc: 'Kumpulkan poin sebanyak-banyaknya dalam 120 detik! Hati-hati, salah memasukkan tong sampah akan mengurangi 1 nyawa.'
+                        desc: 'Kumpulkan poin sebanyak-banyaknya dalam 120 detik! Salah tempat sampah mengurangi 1 nyawa.'
                     },
                     {
-                        emoji: '👆🧽',
+                        emoji: '👆💧',
                         bg: 'bg-emerald-50 border-emerald-200',
-                        title: '3️⃣ Pilah Sampah, Gosok Noda & Tutup Keran:',
-                        desc: 'Pilih warna tong lalu ketuk sampahnya (+10 poin). Gosok noda lengket 3x (+15 poin), tutup keran bocor & siram bunga (+15 poin).'
+                        title: '3️⃣ Seret Sampah, Tutup Keran & Siram Bunga:',
+                        desc: 'Seret sampah ke tongnya (+10 poin). Tutup keran bocor & siram bunga layu untuk bonus +15 poin.'
                     },
                     {
                         emoji: '🐿️⚡',
                         bg: 'bg-rose-50 border-rose-200',
                         title: '4️⃣ Hentikan Tupai Jahil (Ketuk 2x!):',
-                        desc: 'Tupai akan berjalan di antara sampah. Cepat ketuk 2 kali untuk mendapat +25 poin bonus sebelum dia menjatuhkan sampah!'
+                        desc: 'Tupai akan berjalan di antara sampah. Ketuk 2 kali untuk mendapat +25 poin bonus sebelum dia menjatuhkan sampah!'
                     }
                 ]
             },
             2: {
                 icon: '🌊',
                 title: 'Tangkap Sampah Sungai',
-                speech: 'Cara bermain Tangkap Sampah Sungai. Kamu punya waktu dua menit dan tiga nyawa hati. Pertama, tangkap sampah yang jatuh ke tong yang tepat sebelum menyentuh air sungai. Kedua, sampah berat harus diketuk dua kali. Ketiga, jangan sentuh bebek atau ikan sungai yang berenang lewat, karena menyentuh hewan sungai akan mengurangi satu nyawa!',
+                speechSegments: [
+                    'Wah, sungai kita butuh bantuanmu nih! Yuk tangkap sampah yang jatuh!',
+                    'Kamu punya waktu dua menit dan tiga hati nyawa. Seret sampah ke tong yang pas sebelum menyentuh air sungai ya.',
+                    'Hati-hati, kalau salah tong atau sampahnya nyemplung ke sungai, nyawamu berkurang satu.',
+                    'Paling penting, jangan sentuh bebek atau kura-kura yang sedang mengapung di air ya! Biarkan mereka berenang dengan aman.'
+                ],
                 steps: [
                     {
                         emoji: '⏱️❤️',
                         bg: 'bg-amber-50 border-amber-300',
                         title: '2️⃣ Waktu 2 Menit & 3 Nyawa Hati:',
-                        desc: 'Tangkap sampah sebanyak mungkin dalam 120 detik! Salah tong atau sampah jatuh ke air sungai akan mengurangi 1 nyawa.'
+                        desc: 'Tangkap sampah sebanyak mungkin dalam 120 detik! Salah tong atau sampah jatuh ke sungai mengurangi 1 nyawa.'
                     },
                     {
                         emoji: '🍃📦',
                         bg: 'bg-sky-50 border-sky-200',
-                        title: '3️⃣ Tangkap Sampah Lurus, Zig-Zag & Berat (2x):',
-                        desc: 'Pilih tong yang sesuai lalu ketuk sampahnya (+10 poin). Sampah berlabel Berat harus diketuk 2 kali.'
+                        title: '3️⃣ Seret Sampah Jatuh ke Tongnya (+10 Poin):',
+                        desc: 'Seret sampah yang jatuh ke tong yang tepat sebelum masuk ke sungai.'
                     },
                     {
-                        emoji: '🦆🐠',
+                        emoji: '🦆🐢',
                         bg: 'bg-rose-50 border-rose-300',
-                        title: '4️⃣ JANGAN Sentuh Bebek & Ikan Sungai!',
-                        desc: 'Biarkan bebek dan ikan lewat dengan aman. Jika terketuk, nyawamu berkurang 1!'
+                        title: '4️⃣ JANGAN Sentuh Bebek & Kura-kura di Air!',
+                        desc: 'Biarkan bebek dan kura-kura mengapung lewat dengan aman. Jika terketuk, nyawamu berkurang 1!'
                     }
                 ]
             }
         };
+
+        function pickFemaleIndonesianVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return null;
+
+            const idVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('id'));
+            const femaleKeywords = ['female', 'woman', 'girl', 'gadis', 'damayanti', 'anisa', 'siti', 'ayu', 'putri', 'bella', 'google indonesia'];
+
+            for (const v of idVoices) {
+                const nameLower = (v.name || '').toLowerCase();
+                if (femaleKeywords.some(k => nameLower.includes(k))) {
+                    return v;
+                }
+            }
+            if (idVoices.length > 0) return idVoices[0];
+
+            const anyFemale = voices.find(v => (v.name || '').toLowerCase().includes('female'));
+            return anyFemale || null;
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+            };
+        }
+
+        function setSpeakButtonState(speaking) {
+            isSpeakingGuide = speaking;
+            const icon = document.getElementById('speakGuideIcon');
+            const label = document.getElementById('speakGuideLabel');
+            if (!icon || !label) return;
+            if (speaking) {
+                icon.textContent = '⏹️';
+                label.textContent = 'Stop';
+            } else {
+                icon.textContent = '🗣️';
+                label.textContent = 'Dengarkan';
+            }
+        }
+
+        function stopSpeechGuide() {
+            isSpeakingGuide = false;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            setSpeakButtonState(false);
+        }
 
         function openGuideModal(gameNum, reopenInGame = false) {
             initAudio();
@@ -1438,6 +1517,7 @@
                 if (!validatePlayerNickname()) return;
             }
             playSelectBinSound();
+            stopSpeechGuide();
 
             pendingGameToStart = gameNum;
             isGuideReopenInGame = reopenInGame;
@@ -1451,11 +1531,11 @@
 
             const container = document.getElementById('guideStepsContainer');
             container.innerHTML = data.steps.map(step => `
-                <div class="flex items-start gap-3 p-3 rounded-2xl border-2 ${step.bg}">
-                    <div class="text-2xl sm:text-3xl shrink-0 pt-0.5">${step.emoji}</div>
+                <div class="flex items-start gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-2xl border-2 ${step.bg}">
+                    <div class="text-xl sm:text-3xl shrink-0 pt-0.5">${step.emoji}</div>
                     <div>
-                        <div class="font-bold text-slate-800 text-sm sm:text-base">${step.title}</div>
-                        <div class="text-slate-600 text-xs sm:text-sm font-medium leading-snug">${step.desc}</div>
+                        <div class="font-bold text-slate-800 text-xs sm:text-base">${step.title}</div>
+                        <div class="text-slate-600 text-[11px] sm:text-sm font-medium leading-snug">${step.desc}</div>
                     </div>
                 </div>
             `).join('');
@@ -1477,9 +1557,7 @@
         }
 
         function closeGuideModal() {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
+            stopSpeechGuide();
             document.getElementById('guideModal').classList.add('hidden');
             if (isGuideReopenInGame) {
                 isModalPaused = false;
@@ -1488,9 +1566,7 @@
         }
 
         function confirmStartGame() {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
+            stopSpeechGuide();
             document.getElementById('guideModal').classList.add('hidden');
             if (isGuideReopenInGame) {
                 isModalPaused = false;
@@ -1506,20 +1582,55 @@
 
         function speakCurrentGuide() {
             if (isMuted) return;
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(GUIDE_CONTENT[pendingGameToStart].speech);
-                utterance.lang = 'id-ID';
-                utterance.rate = 0.96;
-                utterance.pitch = 1.1;
-                window.speechSynthesis.speak(utterance);
-            } else {
+            initAudio();
+            if (!('speechSynthesis' in window)) {
                 playSelectBinSound();
+                return;
             }
+
+            if (isSpeakingGuide) {
+                stopSpeechGuide();
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const segments = GUIDE_CONTENT[pendingGameToStart].speechSegments || [];
+            if (segments.length === 0) return;
+
+            const chosenVoice = pickFemaleIndonesianVoice();
+            setSpeakButtonState(true);
+
+            let idx = 0;
+            const speakNext = () => {
+                if (!isSpeakingGuide || idx >= segments.length) {
+                    setSpeakButtonState(false);
+                    return;
+                }
+                const utter = new SpeechSynthesisUtterance(segments[idx]);
+                utter.lang = 'id-ID';
+                if (chosenVoice) utter.voice = chosenVoice;
+                // Pitch sedikit lebih tinggi dan rate ekspresif agar terdengar ramah & hidup
+                utter.pitch = idx === 0 ? 1.26 : 1.18;
+                utter.rate = idx === 0 ? 1.03 : 0.98;
+                utter.volume = 1.0;
+
+                idx++;
+                utter.onend = () => {
+                    if (!isSpeakingGuide) return;
+                    setTimeout(speakNext, 180);
+                };
+                utter.onerror = () => {
+                    setSpeakButtonState(false);
+                };
+
+                window.speechSynthesis.speak(utter);
+            };
+
+            speakNext();
         }
 
         /* =====================================================================
-           5. SISTEM PEMILIHAN TONG & NOTIFIKASI EDUKATIF SALAH TONG (-1 NYAWA)
+           5. SISTEM PEMILIHAN TONG & PENGURANGAN NYAWA SAAT SALAH TONG
            ===================================================================== */
         let selectedBinGame1 = 'organik';
         let selectedBinGame2 = 'organik';
@@ -1551,16 +1662,39 @@
             return '❤️'.repeat(safeLives) + '🖤'.repeat(broken);
         }
 
-        function showWrongBinNotification(trashKey, chosenCategory, remainingLives, onAfterClose) {
+        function applyWrongBinPenalty(gameNum, trashKey, chosenCategory) {
             const trash = TRASH_CATALOG[trashKey];
             if (!trash) return;
             const correctMeta = BIN_META[trash.category];
             const chosenMeta = BIN_META[chosenCategory];
 
+            let remainingLives = 0;
+            let currentScore = 0;
+
+            if (gameNum === 1) {
+                g1Lives = Math.max(0, g1Lives - 1);
+                remainingLives = g1Lives;
+                currentScore = g1Score;
+                updateG1HUD();
+                const parkEl = document.getElementById('g1ParkContainer');
+                parkEl.classList.remove('shake-gentle');
+                void parkEl.offsetWidth;
+                parkEl.classList.add('shake-gentle');
+            } else {
+                g2Lives = Math.max(0, g2Lives - 1);
+                remainingLives = g2Lives;
+                currentScore = g2Score;
+                updateG2HUD();
+                showG2Banner('💔 Salah tempat sampah! (-1 Nyawa)', 'rose');
+                const fieldEl = document.getElementById('g2Playfield');
+                fieldEl.classList.remove('shake-gentle');
+                void fieldEl.offsetWidth;
+                fieldEl.classList.add('shake-gentle');
+            }
+
             playGentleWrongSound();
             isModalPaused = true;
 
-            document.getElementById('wrongModalLivesLeft').textContent = `Sisa: ${formatHearts(remainingLives)}`;
             const preview = document.getElementById('wrongTrashPreview');
             preview.innerHTML = trash.svg;
 
@@ -1568,17 +1702,17 @@
             const msg = document.getElementById('wrongModalMessage');
 
             if (trash.category === 'berbahaya') {
-                heading.textContent = 'Ups, Hati-hati! ⚠️';
-                heading.className = 'text-2xl sm:text-3xl font-bold text-rose-600 mb-2';
-                msg.innerHTML = `Kamu memilih <b>${chosenMeta.binName}</b>.<br><b>${trash.name}</b> adalah sampah <span class="text-rose-600 font-bold">${correctMeta.label}</span>, masukkan ke <span class="underline decoration-rose-500 font-bold">${correctMeta.binName}</span> ya!`;
+                heading.textContent = 'Hati-hati! ⚠️';
+                heading.className = 'text-xl sm:text-3xl font-bold text-rose-600 mb-1';
+                msg.innerHTML = `Kamu mengarah ke <b>${chosenMeta.binName}</b>.<br><b>${trash.name}</b> adalah sampah <span class="text-rose-600 font-bold">${correctMeta.label}</span>, seret ke <span class="underline decoration-rose-500 font-bold">${correctMeta.binName}</span> ya!`;
             } else if (trash.category === 'organik') {
-                heading.textContent = 'Ups, Salah Tong! 🤔';
-                heading.className = 'text-2xl sm:text-3xl font-bold text-emerald-600 mb-2';
-                msg.innerHTML = `Kamu memilih <b>${chosenMeta.binName}</b>.<br><b>${trash.name}</b> adalah sampah <span class="text-emerald-600 font-bold">${correctMeta.label}</span>, masukkan ke <span class="underline decoration-emerald-500 font-bold">${correctMeta.binName}</span> ya!`;
+                heading.textContent = 'Yuk, Coba Lagi! 🤔';
+                heading.className = 'text-xl sm:text-3xl font-bold text-emerald-600 mb-1';
+                msg.innerHTML = `Kamu mengarah ke <b>${chosenMeta.binName}</b>.<br><b>${trash.name}</b> adalah sampah <span class="text-emerald-600 font-bold">${correctMeta.label}</span>, seret ke <span class="underline decoration-emerald-500 font-bold">${correctMeta.binName}</span> ya!`;
             } else {
-                heading.textContent = 'Ups, Salah Tong! 🤔';
-                heading.className = 'text-2xl sm:text-3xl font-bold text-sky-600 mb-2';
-                msg.innerHTML = `Kamu memilih <b>${chosenMeta.binName}</b>.<br><b>${trash.name}</b> adalah sampah <span class="text-sky-600 font-bold">${correctMeta.label}</span>, masukkan ke <span class="underline decoration-sky-500 font-bold">${correctMeta.binName}</span> ya!`;
+                heading.textContent = 'Yuk, Coba Lagi! 🤔';
+                heading.className = 'text-xl sm:text-3xl font-bold text-sky-600 mb-1';
+                msg.innerHTML = `Kamu mengarah ke <b>${chosenMeta.binName}</b>.<br><b>${trash.name}</b> adalah sampah <span class="text-sky-600 font-bold">${correctMeta.label}</span>, seret ke <span class="underline decoration-sky-500 font-bold">${correctMeta.binName}</span> ya!`;
             }
 
             const card = document.getElementById('wrongBinCard');
@@ -1586,7 +1720,12 @@
             void card.offsetWidth;
             card.classList.add('shake-gentle');
 
-            window._afterWrongModalCallback = onAfterClose || null;
+            window._afterWrongModalCallback = () => {
+                if (remainingLives <= 0) {
+                    finishGameRound(gameNum, 'nolives', currentScore);
+                }
+            };
+
             document.getElementById('wrongBinModal').classList.remove('hidden');
         }
 
@@ -1605,7 +1744,7 @@
         }
 
         /* =====================================================================
-           6. HELPER DRAG & DROP + TAP UNTUK ITEM SAMPAH (TOUCH & MOUSE)
+           6. HELPER DRAG & DROP KE TEMPAT SAMPAH (TOUCH & MOUSE)
            ===================================================================== */
         function makeInteractiveTrash(el, options) {
             let startX = 0;
@@ -1618,6 +1757,7 @@
             el.addEventListener('pointerdown', (e) => {
                 if (isModalPaused || el.dataset.done === 'true') return;
                 e.preventDefault();
+                e.stopPropagation();
                 initAudio();
 
                 activePointerId = e.pointerId;
@@ -1635,7 +1775,7 @@
                 const dx = e.clientX - startX;
                 const dy = e.clientY - startY;
 
-                if (!isDragging && Math.hypot(dx, dy) > 10) {
+                if (!isDragging && Math.hypot(dx, dy) > 8) {
                     isDragging = true;
                     el.style.zIndex = '45';
                     if (options.onDragStateChange) options.onDragStateChange(true);
@@ -1690,10 +1830,10 @@
             for (const bin of bins) {
                 const rect = bin.getBoundingClientRect();
                 if (
-                    clientX >= rect.left - 12 &&
-                    clientX <= rect.right + 12 &&
-                    clientY >= rect.top - 12 &&
-                    clientY <= rect.bottom + 12
+                    clientX >= rect.left - 14 &&
+                    clientX <= rect.right + 14 &&
+                    clientY >= rect.top - 14 &&
+                    clientY <= rect.bottom + 14
                 ) {
                     return bin.dataset.category;
                 }
@@ -1723,32 +1863,35 @@
            ===================================================================== */
         let currentGame = null;
         let g1CountdownTimer = null;
-        let g1TrashSpawnTimer = null;
+        let g1TrashSpawnTimeout = null;
         let g1MischiefTimer = null;
         let g1FirstSquirrelTimeout = null;
         let g1BonusRefreshTimer = null;
 
         let g2CountdownTimer = null;
-        let g2SpawnInterval = null;
-        let g2WildlifeInterval = null;
+        let g2SpawnTimeout = null;
+        let g2WildlifeTimeout = null;
+        let g2FishSpawnTimeout = null;
         let g2AnimFrame = null;
 
         function stopAllLoops() {
-            [g1CountdownTimer, g1TrashSpawnTimer, g1MischiefTimer, g1BonusRefreshTimer, g2CountdownTimer, g2SpawnInterval, g2WildlifeInterval].forEach(t => {
+            [g1CountdownTimer, g1MischiefTimer, g1BonusRefreshTimer, g2CountdownTimer].forEach(t => {
                 if (t) clearInterval(t);
             });
             g1CountdownTimer = null;
-            g1TrashSpawnTimer = null;
             g1MischiefTimer = null;
             g1BonusRefreshTimer = null;
             g2CountdownTimer = null;
-            g2SpawnInterval = null;
-            g2WildlifeInterval = null;
 
-            if (g1FirstSquirrelTimeout) {
-                clearTimeout(g1FirstSquirrelTimeout);
-                g1FirstSquirrelTimeout = null;
-            }
+            [g1TrashSpawnTimeout, g1FirstSquirrelTimeout, g2SpawnTimeout, g2WildlifeTimeout, g2FishSpawnTimeout].forEach(t => {
+                if (t) clearTimeout(t);
+            });
+            g1TrashSpawnTimeout = null;
+            g1FirstSquirrelTimeout = null;
+            g2SpawnTimeout = null;
+            g2WildlifeTimeout = null;
+            g2FishSpawnTimeout = null;
+
             if (g2AnimFrame) {
                 cancelAnimationFrame(g2AnimFrame);
                 g2AnimFrame = null;
@@ -1758,8 +1901,8 @@
 
         function goToMenu() {
             stopAllLoops();
+            stopSpeechGuide();
             isModalPaused = false;
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 
             document.getElementById('guideModal').classList.add('hidden');
             document.getElementById('wrongBinModal').classList.add('hidden');
@@ -1788,6 +1931,7 @@
 
         function finishGameRound(gameNum, reason, finalScore) {
             stopAllLoops();
+            stopSpeechGuide();
             isModalPaused = true;
             playWinFanfare();
 
@@ -1800,12 +1944,12 @@
             if (reason === 'timeup') {
                 emojiEl.textContent = '⏱️🏆🌟';
                 titleEl.textContent = 'WAKTU 2 MENIT SELESAI!';
-                titleEl.className = 'text-2xl sm:text-3xl font-bold text-emerald-700 mb-1';
+                titleEl.className = 'text-xl sm:text-3xl font-bold text-emerald-700 mb-1';
                 subEl.textContent = 'Keren! Kamu berhasil bertahan penuh sampai waktu habis!';
             } else {
                 emojiEl.textContent = '💪🌟🎉';
                 titleEl.textContent = 'PETUALANGAN SELESAI!';
-                titleEl.className = 'text-2xl sm:text-3xl font-bold text-amber-600 mb-1';
+                titleEl.className = 'text-xl sm:text-3xl font-bold text-amber-600 mb-1';
                 subEl.textContent = 'Hati nyawa habis, tapi skormu sudah tercatat!';
             }
 
@@ -1817,7 +1961,7 @@
             if (rank === 1) {
                 rankBadge.textContent = '🥇 Hebat! Peringkat #1 Tertinggi!';
             } else if (rank <= 3) {
-                rankBadge.textContent = `🏅 Mantap! Peringkat #${rank} di Kelas!`;
+                rankBadge.textContent = `🏅 Mantap! Peringkat #${rank}!`;
             } else {
                 rankBadge.textContent = `⭐ Peringkat #${rank} di Papan Juara!`;
             }
@@ -1825,13 +1969,13 @@
             const medals = ['🥇', '🥈', '🥉'];
             const miniContainer = document.getElementById('endMiniLeaderboard');
             miniContainer.innerHTML = topList.slice(0, 3).map((item, i) => `
-                <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-xl border border-slate-200 text-sm sm:text-base">
-                    <div class="flex items-center gap-2">
+                <div class="flex items-center justify-between bg-white px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-base">
+                    <div class="flex items-center gap-2 min-w-0">
                         <span>${medals[i]}</span>
                         <span>${item.avatar}</span>
-                        <span class="font-bold text-slate-800">${escapeHTML(item.name)}</span>
+                        <span class="font-bold text-slate-800 truncate">${escapeHTML(item.name)}</span>
                     </div>
-                    <span class="font-bold text-emerald-700">${item.score} Poin</span>
+                    <span class="font-bold text-emerald-700 shrink-0">${item.score} Poin</span>
                 </div>
             `).join('');
 
@@ -1853,7 +1997,7 @@
             for (let i = 0; i < 28; i++) {
                 const el = document.createElement('div');
                 el.textContent = emojis[i % emojis.length];
-                el.className = 'absolute text-3xl sm:text-4xl';
+                el.className = 'absolute text-2xl sm:text-4xl';
                 el.style.left = Math.random() * 95 + '%';
                 el.style.top = (Math.random() * 40 + 10) + '%';
                 el.style.transition = 'transform 1.6s ease-out, opacity 1.6s ease-out';
@@ -1867,7 +2011,7 @@
         }
 
         /* =====================================================================
-           8. LOGIKA GAME 1: BERSIHKAN TAMAN HEWAN (120 DETIK + 3 NYAWA + SPAWN TERUS)
+           8. LOGIKA GAME 1: BERSIHKAN TAMAN HEWAN (120 DETIK + 3 NYAWA)
            ===================================================================== */
         let g1TimeLeft = 120;
         let g1Lives = 3;
@@ -1881,13 +2025,39 @@
             { left: '31%', top: '69%' },
             { left: '47%', top: '57%' },
             { left: '64%', top: '51%' },
-            { left: '79%', top: '61%' },
-            { left: '82%', top: '76%' },
+            { left: '78%', top: '61%' },
+            { left: '78%', top: '76%' },
             { left: '20%', top: '79%' },
             { left: '52%', top: '77%' },
-            { left: '67%', top: '70%' },
+            { left: '65%', top: '70%' },
             { left: '37%', top: '53%' }
         ];
+
+        function getG1PaceConfig() {
+            const elapsed = Math.max(0, 120 - g1TimeLeft);
+            const progress = Math.min(1, elapsed / 100);
+            const spawnDelayMs = Math.round(3400 - progress * 1450);
+            const maxTrashCount = elapsed < 35 ? 5 : (elapsed < 75 ? 6 : 7);
+            const squirrelSpeed = 1.55 + progress * 0.90;
+            return { spawnDelayMs, maxTrashCount, squirrelSpeed };
+        }
+
+        function scheduleNextG1TrashSpawn() {
+            if (g1TrashSpawnTimeout) clearTimeout(g1TrashSpawnTimeout);
+            if (currentGame !== 1) return;
+
+            const { spawnDelayMs, maxTrashCount } = getG1PaceConfig();
+            g1TrashSpawnTimeout = setTimeout(() => {
+                if (currentGame !== 1) return;
+                if (!isModalPaused) {
+                    const currentCount = document.getElementById('g1TrashLayer').children.length;
+                    if (currentCount < maxTrashCount) {
+                        spawnRandomG1Trash(true);
+                    }
+                }
+                scheduleNextG1TrashSpawn();
+            }, spawnDelayMs);
+        }
 
         function startGame1() {
             initAudio();
@@ -1920,7 +2090,7 @@
             document.getElementById('g1MischiefLayer').innerHTML = '';
             document.getElementById('g1TrashLayer').innerHTML = '';
 
-            for (let i = 0; i < 6; i++) {
+            for (let i = 0; i < 3; i++) {
                 spawnRandomG1Trash(true);
             }
 
@@ -1936,28 +2106,22 @@
                 }
             }, 1000);
 
-            g1TrashSpawnTimer = setInterval(() => {
-                if (currentGame !== 1 || isModalPaused) return;
-                const currentCount = document.getElementById('g1TrashLayer').children.length;
-                if (currentCount < 8) {
-                    spawnRandomG1Trash(true);
-                }
-            }, 1450);
+            scheduleNextG1TrashSpawn();
 
             g1BonusRefreshTimer = setInterval(() => {
                 if (currentGame !== 1 || isModalPaused) return;
                 if (g1FaucetDone && g1PlantWatered) {
                     resetG1BonusProps();
                 }
-            }, 16000);
+            }, 18000);
 
             g1FirstSquirrelTimeout = setTimeout(() => {
                 if (currentGame === 1 && !isModalPaused) spawnG1Squirrel();
-            }, 4000);
+            }, 6500);
 
             g1MischiefTimer = setInterval(() => {
                 if (currentGame === 1 && !isModalPaused) spawnG1Squirrel();
-            }, 11000);
+            }, 13500);
         }
 
         function resetG1BonusProps() {
@@ -1967,13 +2131,13 @@
             document.getElementById('faucetWaterDrops').style.display = 'block';
             const fBadge = document.getElementById('faucetBadge');
             fBadge.textContent = 'Tutup (3x)';
-            fBadge.className = 'bg-red-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full shadow -mt-2';
+            fBadge.className = 'bg-red-500 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full shadow -mt-2';
 
             g1PlantWatered = false;
             document.getElementById('wiltPlantVisual').textContent = '🥀';
             const pBadge = document.getElementById('wiltPlantBadge');
             pBadge.textContent = 'Siram! +15';
-            pBadge.className = 'bg-sky-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full shadow mt-0.5';
+            pBadge.className = 'bg-sky-500 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full shadow mt-0.5';
         }
 
         function spawnRandomG1Trash(animateDrop = true) {
@@ -1989,15 +2153,45 @@
                 : Math.floor(Math.random() * G1_SPAWN_SLOTS.length);
 
             const slot = G1_SPAWN_SLOTS[chosenIdx];
-            const isSticky = Math.random() < 0.28 ? 3 : 1;
 
-            createG1TrashElement(randomKey, slot.left, slot.top, isSticky, animateDrop, chosenIdx);
+            createG1TrashElement(randomKey, slot.left, slot.top, animateDrop, chosenIdx);
         }
 
-        function createG1TrashElement(trashKey, leftVal, topVal, stickyTaps = 1, animateDrop = false, slotIndex = -1) {
+        function sendG1TrashToBin(el, trashData, targetCategory) {
+            if (el.dataset.done === 'true') return;
+            el.dataset.done = 'true';
+            selectBin(1, trashData.category);
+            playSparkleSound();
+
+            const gained = 10;
+            g1Score += gained;
+            updateG1HUD();
+
+            const rect = el.getBoundingClientRect();
+            const parentRect = document.getElementById('g1ParkContainer').getBoundingClientRect();
+            spawnG1Sparkle(
+                rect.left - parentRect.left + 20,
+                rect.top - parentRect.top,
+                `+${gained} ⭐`
+            );
+
+            const binEl = document.getElementById(`g1Bin-${targetCategory}`);
+            const binRect = binEl.getBoundingClientRect();
+            const destX = binRect.left - parentRect.left + binRect.width / 2 - 32;
+            const destY = binRect.top - parentRect.top;
+
+            el.style.transition = 'left 0.4s ease-in, top 0.4s ease-in, transform 0.4s ease-in, opacity 0.4s ease-in';
+            el.style.left = `${destX}px`;
+            el.style.top = `${destY}px`;
+            el.classList.add('fly-bin-anim');
+
+            setTimeout(() => el.remove(), 420);
+        }
+
+        function createG1TrashElement(trashKey, leftVal, topVal, animateDrop = false, slotIndex = -1) {
             const trashData = TRASH_CATALOG[trashKey];
             const el = document.createElement('div');
-            el.className = 'trash-item absolute w-18 h-20 sm:w-20 sm:h-22 flex flex-col items-center justify-center p-1';
+            el.className = 'trash-item absolute w-16 h-18 sm:w-20 sm:h-22 flex flex-col items-center justify-center p-1';
             el.dataset.slotIndex = String(slotIndex);
             if (animateDrop) {
                 el.classList.add('drop-trash-anim');
@@ -2005,88 +2199,32 @@
             el.style.left = leftVal;
             el.style.top = topVal;
 
-            const wasSticky = stickyTaps > 1;
-            let tapsRemaining = stickyTaps;
+            el.innerHTML = `
+                <div class="w-11 h-11 sm:w-16 sm:h-16">${trashData.svg}</div>
+                <span class="bg-white/95 text-slate-800 text-[9px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.2 rounded-full shadow border border-slate-300 whitespace-nowrap">${trashData.name}</span>
+            `;
 
-            const renderInner = () => {
-                if (tapsRemaining > 1) {
-                    el.innerHTML = `
-                        <div class="relative w-14 h-14 sm:w-16 sm:h-16">
-                            ${trashData.svg}
-                            <div class="absolute inset-0 bg-amber-900/55 rounded-full border-2 border-amber-700 flex items-center justify-center">
-                                <span class="text-white font-bold text-xs bg-amber-800 px-1.5 py-0.5 rounded-full">Gosok ${tapsRemaining}x</span>
-                            </div>
-                        </div>
-                        <span class="bg-white/90 text-slate-800 text-[10px] sm:text-xs font-bold px-2 py-0.2 rounded-full shadow border border-slate-300 whitespace-nowrap">${trashData.name}</span>
-                    `;
-                } else {
-                    el.innerHTML = `
-                        <div class="w-14 h-14 sm:w-16 sm:h-16">${trashData.svg}</div>
-                        <span class="bg-white/95 text-slate-800 text-[10px] sm:text-xs font-bold px-2 py-0.2 rounded-full shadow border border-slate-300 whitespace-nowrap">${trashData.name}</span>
-                    `;
-                }
-            };
-
-            renderInner();
-
-            const attemptSort = (targetCategory, onWrongReset) => {
-                if (el.dataset.done === 'true') return;
-
-                if (tapsRemaining > 1) {
-                    tapsRemaining--;
-                    playTapProgressSound();
-                    el.style.transform = 'scale(1.18)';
-                    setTimeout(() => { el.style.transform = 'scale(1)'; }, 140);
-                    renderInner();
-                    if (onWrongReset) onWrongReset();
-                    return;
-                }
-
-                if (targetCategory === trashData.category) {
-                    el.dataset.done = 'true';
-                    playSparkleSound();
-
-                    const gained = wasSticky ? 15 : 10;
-                    g1Score += gained;
-                    updateG1HUD();
-
+            makeInteractiveTrash(el, {
+                gameNum: 1,
+                trashKey: trashKey,
+                onTapOnly: () => {
+                    playSelectBinSound();
                     const rect = el.getBoundingClientRect();
                     const parentRect = document.getElementById('g1ParkContainer').getBoundingClientRect();
                     spawnG1Sparkle(
                         rect.left - parentRect.left + 20,
                         rect.top - parentRect.top,
-                        `+${gained} ⭐`
+                        'Seret ke tong! 👇'
                     );
-
-                    const binEl = document.getElementById(`g1Bin-${targetCategory}`);
-                    const binRect = binEl.getBoundingClientRect();
-                    const destX = binRect.left - parentRect.left + binRect.width / 2 - 32;
-                    const destY = binRect.top - parentRect.top;
-
-                    el.style.transition = 'left 0.4s ease-in, top 0.4s ease-in, transform 0.4s ease-in, opacity 0.4s ease-in';
-                    el.style.left = `${destX}px`;
-                    el.style.top = `${destY}px`;
-                    el.classList.add('fly-bin-anim');
-
-                    setTimeout(() => el.remove(), 420);
-                } else {
-                    if (onWrongReset) onWrongReset();
-                    g1Lives--;
-                    updateG1HUD();
-
-                    showWrongBinNotification(trashKey, targetCategory, g1Lives, () => {
-                        if (g1Lives <= 0) {
-                            finishGameRound(1, 'nolives', g1Score);
-                        }
-                    });
+                },
+                onDropToBin: (droppedCat, resetPos) => {
+                    if (droppedCat === trashData.category) {
+                        sendG1TrashToBin(el, trashData, droppedCat);
+                    } else {
+                        if (resetPos) resetPos();
+                        applyWrongBinPenalty(1, trashKey, droppedCat);
+                    }
                 }
-            };
-
-            makeInteractiveTrash(el, {
-                gameNum: 1,
-                trashKey: trashKey,
-                onTapOnly: () => attemptSort(selectedBinGame1, null),
-                onDropToBin: (droppedCat, resetPos) => attemptSort(droppedCat, resetPos)
             });
 
             document.getElementById('g1TrashLayer').appendChild(el);
@@ -2108,7 +2246,7 @@
                 playSparkleSound();
                 document.getElementById('faucetWaterDrops').style.display = 'none';
                 badge.textContent = 'Hemat Air! ✅';
-                badge.className = 'bg-emerald-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full shadow -mt-2';
+                badge.className = 'bg-emerald-500 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full shadow -mt-2';
 
                 g1Score += 15;
                 updateG1HUD();
@@ -2128,7 +2266,7 @@
             document.getElementById('wiltPlantVisual').textContent = '🌻';
             const badge = document.getElementById('wiltPlantBadge');
             badge.textContent = 'Mekar! 🌸';
-            badge.className = 'bg-emerald-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full shadow mt-0.5';
+            badge.className = 'bg-emerald-500 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full shadow mt-0.5';
 
             g1Score += 15;
             updateG1HUD();
@@ -2138,16 +2276,13 @@
             spawnG1Sparkle(rect.left - parentRect.left + 20, rect.top - parentRect.top, '+15 🌻 Bunga Mekar!');
         }
 
-        /* =====================================================================
-           EVENT TUPAI JAHIL DI GAME 1
-           ===================================================================== */
         function spawnG1Squirrel() {
             const layer = document.getElementById('g1MischiefLayer');
             if (layer.children.length > 0) return;
 
             const parkEl = document.getElementById('g1ParkContainer');
-            const parkWidth = parkEl.clientWidth || 600;
-            const parkHeight = parkEl.clientHeight || 390;
+            const parkWidth = parkEl.clientWidth || 360;
+            const parkHeight = parkEl.clientHeight || 340;
 
             const alertBanner = document.getElementById('g1SquirrelAlert');
             alertBanner.classList.remove('hidden');
@@ -2158,10 +2293,10 @@
                 ? parkWidth * (0.48 + Math.random() * 0.22)
                 : parkWidth * (0.24 + Math.random() * 0.22);
 
-            const baseGrassY = parkHeight * (0.58 + Math.random() * 0.14);
+            const baseGrassY = parkHeight * (0.56 + Math.random() * 0.14);
             let stepPhase = 0;
             let tapsNeeded = 2;
-            let speed = 2.7;
+            let speed = getG1PaceConfig().squirrelSpeed;
             let state = 'walking';
 
             const squirrel = document.createElement('button');
@@ -2173,12 +2308,12 @@
             const renderSquirrelVisual = (statusLabel, badgeColor) => {
                 const flipScale = fromLeft ? 'scaleX(-1)' : 'scaleX(1)';
                 squirrel.innerHTML = `
-                    <span class="${badgeColor} text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full shadow-md border-2 border-white mb-0.5 whitespace-nowrap">
+                    <span class="${badgeColor} text-[10px] sm:text-sm font-bold px-2 py-0.5 rounded-full shadow-md border-2 border-white mb-0.5 whitespace-nowrap">
                         ${statusLabel}
                     </span>
-                    <div class="squirrel-hop relative flex items-center justify-center bg-amber-100/90 border-4 border-amber-500 rounded-3xl px-2.5 py-1 shadow-xl">
-                        <span class="text-3xl sm:text-4xl inline-block" style="transform: ${flipScale};">🐿️</span>
-                        <span class="text-2xl sm:text-3xl -ml-1">🛍️</span>
+                    <div class="squirrel-hop relative flex items-center justify-center bg-amber-100/90 border-4 border-amber-500 rounded-3xl px-2 py-1 shadow-xl">
+                        <span class="text-2xl sm:text-4xl inline-block" style="transform: ${flipScale};">🐿️</span>
+                        <span class="text-xl sm:text-3xl -ml-1">🛍️</span>
                     </div>
                 `;
             };
@@ -2196,7 +2331,7 @@
 
                 if (tapsNeeded === 1) {
                     playSquirrelSqueak();
-                    speed = 1.2;
+                    speed = Math.max(0.95, getG1PaceConfig().squirrelSpeed * 0.55);
                     renderSquirrelVisual('! 1x lagi!', 'bg-amber-400 text-amber-950');
                     squirrel.style.transform = 'scale(1.22)';
                     setTimeout(() => {
@@ -2233,12 +2368,16 @@
                 }
                 if (isModalPaused || state !== 'walking') return;
 
-                stepPhase += 0.14;
-                const zigZagY = baseGrassY + Math.sin(stepPhase) * 26;
+                if (tapsNeeded === 2) {
+                    speed = getG1PaceConfig().squirrelSpeed;
+                }
+
+                stepPhase += 0.12;
+                const zigZagY = baseGrassY + Math.sin(stepPhase) * 18;
 
                 posX += fromLeft ? speed : -speed;
                 squirrel.style.left = `${posX}px`;
-                squirrel.style.top = `${Math.max(150, Math.min(parkHeight - 95, zigZagY))}px`;
+                squirrel.style.top = `${Math.max(120, Math.min(parkHeight - 85, zigZagY))}px`;
 
                 const reachedSpot = fromLeft ? (posX >= targetStopX) : (posX <= targetStopX);
                 if (reachedSpot) {
@@ -2250,12 +2389,10 @@
                     setTimeout(() => {
                         if (currentGame === 1) {
                             const dropPool = ['banana', 'plasticbag', 'battery', 'can', 'leaf', 'glass'];
-                            for (let i = 0; i < 2; i++) {
-                                const randKey = dropPool[Math.floor(Math.random() * dropPool.length)];
-                                const dropLeftPct = Math.min(78, Math.max(18, Math.round((posX / parkWidth) * 100) + (i * 11 - 5)));
-                                const dropTopPct = Math.min(80, Math.max(54, Math.round((squirrel.offsetTop / parkHeight) * 100) + (i * 6)));
-                                createG1TrashElement(randKey, `${dropLeftPct}%`, `${dropTopPct}%`, 1, true, -1);
-                            }
+                            const randKey = dropPool[Math.floor(Math.random() * dropPool.length)];
+                            const dropLeftPct = Math.min(76, Math.max(16, Math.round((posX / parkWidth) * 100)));
+                            const dropTopPct = Math.min(78, Math.max(54, Math.round((squirrel.offsetTop / parkHeight) * 100)));
+                            createG1TrashElement(randKey, `${dropLeftPct}%`, `${dropTopPct}%`, true, -1);
                             spawnG1Sparkle(posX + 15, squirrel.offsetTop - 15, '🐿️ Sampah Terjatuh!');
                         }
 
@@ -2276,7 +2413,7 @@
         function spawnG1Sparkle(x, y, label) {
             const layer = document.getElementById('g1EffectsLayer');
             const badge = document.createElement('div');
-            badge.className = 'sparkle-burst absolute bg-amber-300 text-amber-950 font-bold text-sm sm:text-base px-3 py-1 rounded-full shadow-md border-2 border-white whitespace-nowrap';
+            badge.className = 'sparkle-burst absolute bg-amber-300 text-amber-950 font-bold text-xs sm:text-base px-2.5 sm:px-3 py-1 rounded-full shadow-md border-2 border-white whitespace-nowrap';
             badge.style.left = `${Math.max(10, x - 35)}px`;
             badge.style.top = `${Math.max(10, y - 15)}px`;
             badge.textContent = label;
@@ -2293,14 +2430,14 @@
             timerText.textContent = formatSeconds(g1TimeLeft);
 
             if (g1TimeLeft <= 10) {
-                timerBox.className = 'timer-urgent flex items-center gap-1.5 bg-rose-500 px-3.5 py-1.5 rounded-2xl border-2 border-rose-700 font-bold text-white text-lg sm:text-2xl';
+                timerBox.className = 'timer-urgent flex items-center gap-1 bg-rose-500 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl border-2 border-rose-700 font-bold text-white text-sm sm:text-2xl';
             } else {
-                timerBox.className = 'flex items-center gap-1.5 bg-amber-100 px-3.5 py-1.5 rounded-2xl border-2 border-amber-400 font-bold text-amber-900 text-lg sm:text-2xl';
+                timerBox.className = 'flex items-center gap-1 bg-amber-100 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl border-2 border-amber-400 font-bold text-amber-900 text-sm sm:text-2xl';
             }
         }
 
         /* =====================================================================
-           9. LOGIKA GAME 2: TANGKAP SAMPAH SUNGAI (120 DETIK + 3 NYAWA + HEWAN PENALTI)
+           9. LOGIKA GAME 2: TANGKAP SAMPAH SUNGAI (120 DETIK + 3 NYAWA + IKAN + HEWAN)
            ===================================================================== */
         let g2TimeLeft = 120;
         let g2Lives = 3;
@@ -2308,6 +2445,88 @@
         let g2FallingItems = [];
         let g2LastTime = 0;
         let g2FeedbackTimeout = null;
+
+        function getG2PaceConfig() {
+            const elapsed = Math.max(0, 120 - g2TimeLeft);
+            const progress = Math.min(1, elapsed / 100);
+            const fallSpeed = 25 + progress * 22;
+            const spawnDelayMs = Math.round(3300 - progress * 1150);
+            const animalSpeed = 1.15 + progress * 0.75;
+            // Awalnya lambat (~13.5 detik), lalu perlahan meningkat jadi agak sering (~8.5 detik), tetap santai
+            const animalSpawnDelayMs = Math.round(13500 - progress * 5000);
+            return { fallSpeed, spawnDelayMs, animalSpeed, animalSpawnDelayMs };
+        }
+
+        function scheduleNextG2TrashSpawn() {
+            if (g2SpawnTimeout) clearTimeout(g2SpawnTimeout);
+            if (currentGame !== 2) return;
+
+            const { spawnDelayMs } = getG2PaceConfig();
+            g2SpawnTimeout = setTimeout(() => {
+                if (currentGame !== 2) return;
+                if (!isModalPaused && g2FallingItems.length < 3) {
+                    spawnG2Trash();
+                }
+                scheduleNextG2TrashSpawn();
+            }, spawnDelayMs);
+        }
+
+        function scheduleNextG2AnimalSpawn() {
+            if (g2WildlifeTimeout) clearTimeout(g2WildlifeTimeout);
+            if (currentGame !== 2) return;
+
+            const { animalSpawnDelayMs } = getG2PaceConfig();
+            g2WildlifeTimeout = setTimeout(() => {
+                if (currentGame !== 2) return;
+                if (!isModalPaused) {
+                    spawnG2ProtectedAnimal();
+                }
+                scheduleNextG2AnimalSpawn();
+            }, animalSpawnDelayMs);
+        }
+
+        function spawnRiverSwimmingFish() {
+            const fishLayer = document.getElementById('g2FishLayer');
+            const riverZone = document.getElementById('g2RiverZone');
+            if (!fishLayer || !riverZone || currentGame !== 2) return;
+
+            const riverWidth = riverZone.clientWidth || 360;
+            const riverHeight = riverZone.clientHeight || 96;
+            const fishEmojis = ['🐟', '🐠', '🐡'];
+            const emoji = fishEmojis[Math.floor(Math.random() * fishEmojis.length)];
+            const fromLeft = Math.random() > 0.5;
+            let fx = fromLeft ? -36 : riverWidth + 10;
+            const fy = Math.max(20, Math.min(riverHeight - 36, 22 + Math.random() * (riverHeight - 44)));
+            const speed = 0.8 + Math.random() * 0.7;
+
+            const fishEl = document.createElement('div');
+            fishEl.className = 'absolute pointer-events-none select-none';
+            fishEl.style.left = `${fx}px`;
+            fishEl.style.top = `${fy}px`;
+            const facing = fromLeft ? '-scale-x-100' : 'scale-x-100';
+            fishEl.innerHTML = `<span class="${facing} inline-block"><span class="fish-swim-wiggle text-lg sm:text-2xl opacity-85 inline-block"> ${emoji}</span></span>`;
+            fishLayer.appendChild(fishEl);
+
+            const swimFishTimer = setInterval(() => {
+                if (currentGame !== 2) {
+                    clearInterval(swimFishTimer);
+                    fishEl.remove();
+                    return;
+                }
+                if (isModalPaused) return;
+                fx += fromLeft ? speed : -speed;
+                fishEl.style.left = `${fx}px`;
+                if ((fromLeft && fx > riverWidth + 40) || (!fromLeft && fx < -45)) {
+                    clearInterval(swimFishTimer);
+                    fishEl.remove();
+                }
+            }, 35);
+
+            const nextFishMs = 3200 + Math.random() * 2400;
+            g2FishSpawnTimeout = setTimeout(() => {
+                if (currentGame === 2) spawnRiverSwimmingFish();
+            }, nextFishMs);
+        }
 
         function startGame2() {
             initAudio();
@@ -2333,10 +2552,15 @@
             selectBin(2, 'organik');
             document.getElementById('g2TrashLayer').innerHTML = '';
             document.getElementById('g2WildlifeLayer').innerHTML = '';
+            document.getElementById('g2FishLayer').innerHTML = '';
             document.getElementById('g2FeedbackBanner').classList.add('hidden');
 
             updateG2HUD();
             spawnG2Trash();
+            spawnRiverSwimmingFish();
+            setTimeout(() => {
+                if (currentGame === 2 && !isModalPaused) spawnRiverSwimmingFish();
+            }, 1600);
 
             g2CountdownTimer = setInterval(() => {
                 if (currentGame !== 2 || isModalPaused) return;
@@ -2348,22 +2572,40 @@
                 }
             }, 1000);
 
-            // Jeda spawn santai & maksimal 3 sampah agar nyaman untuk anak kelas 1 SD
-            g2SpawnInterval = setInterval(() => {
-                if (currentGame === 2 && !isModalPaused && g2FallingItems.length < 3) {
-                    spawnG2Trash();
-                }
-            }, 2100);
-
-            // Bebek & Ikan Sungai melintas dengan jeda lega
-            g2WildlifeInterval = setInterval(() => {
-                if (currentGame === 2 && !isModalPaused) {
-                    spawnG2ProtectedAnimal();
-                }
-            }, 5600);
+            scheduleNextG2TrashSpawn();
+            scheduleNextG2AnimalSpawn();
 
             g2LastTime = performance.now();
             g2AnimFrame = requestAnimationFrame(updateG2Loop);
+        }
+
+        function sendG2TrashToBin(trashObj, el, trashData, targetCategory) {
+            if (trashObj.caught || isModalPaused) return;
+            trashObj.caught = true;
+            el.dataset.done = 'true';
+            selectBin(2, trashData.category);
+            playSparkleSound();
+
+            const gained = 10;
+            g2Score += gained;
+            updateG2HUD();
+
+            const playfield = document.getElementById('g2Playfield');
+            const binEl = document.getElementById(`g2Bin-${targetCategory}`);
+            const binRect = binEl.getBoundingClientRect();
+            const fieldRect = playfield.getBoundingClientRect();
+            const targetX = binRect.left - fieldRect.left + binRect.width / 2 - 36;
+            const targetY = binRect.top - fieldRect.top;
+
+            el.style.transition = 'left 0.38s ease-in, top 0.38s ease-in, transform 0.38s ease-in, opacity 0.38s ease-in';
+            el.style.left = `${targetX}px`;
+            el.style.top = `${targetY}px`;
+            el.classList.add('fly-bin-anim');
+
+            spawnG2StarBurst(trashObj.x + 20, trashObj.y + 15, `+${gained} ⭐`);
+            setTimeout(() => el.remove(), 400);
+
+            showG2Banner(`HEBAT! +${gained} ⭐`, 'emerald');
         }
 
         function spawnG2Trash() {
@@ -2373,110 +2615,60 @@
             const randomKey = keys[Math.floor(Math.random() * keys.length)];
             const trashData = TRASH_CATALOG[randomKey];
 
-            const modes = ['straight', 'zigzag', 'heavy'];
+            const modes = ['straight', 'zigzag'];
             const mode = modes[Math.floor(Math.random() * modes.length)];
 
-            const itemSize = 82;
-            const minX = 30;
-            const maxX = Math.max(minX + 20, width - itemSize - 30);
+            const itemSize = 72;
+            const minX = 20;
+            const maxX = Math.max(minX + 20, width - itemSize - 20);
             const startX = minX + Math.random() * (maxX - minX);
 
             const el = document.createElement('div');
-            el.className = 'trash-item absolute w-20 h-22 flex flex-col items-center justify-center p-1';
+            el.className = 'trash-item absolute w-18 h-20 sm:w-20 sm:h-22 flex flex-col items-center justify-center p-1';
             el.style.left = `${startX}px`;
-            el.style.top = '42px';
+            el.style.top = '38px';
 
-            // Kecepatan jatuh santai dan naik bertahap selama 2 menit (120 detik)
-            const elapsed = 120 - g2TimeLeft;
-            const baseSpeed = 38 + (g2Score * 0.2) + (elapsed * 0.18);
+            const { fallSpeed } = getG2PaceConfig();
 
             const trashObj = {
                 el: el,
                 key: randomKey,
                 data: trashData,
                 mode: mode,
-                tapsLeft: mode === 'heavy' ? 2 : 1,
                 baseX: startX,
                 x: startX,
-                y: 42,
+                y: 38,
                 phase: Math.random() * Math.PI * 2,
-                speed: mode === 'heavy' ? baseSpeed * 0.85 : baseSpeed,
+                speed: fallSpeed,
                 caught: false,
                 isDragging: false
             };
 
-            const renderTrashObj = () => {
-                let badgeExtra = '';
-                if (trashObj.tapsLeft > 1) {
-                    badgeExtra = `<span class="bg-amber-400 text-amber-950 text-[10px] font-bold px-1.5 rounded-full border border-white -mt-1 shadow">Berat 2x</span>`;
-                } else if (trashObj.mode === 'zigzag') {
-                    badgeExtra = `<span class="bg-sky-100 text-sky-800 text-[10px] font-bold px-1.5 rounded-full border border-sky-300 -mt-1 shadow">🍃 Angin</span>`;
-                }
+            const badgeExtra = mode === 'zigzag'
+                ? `<span class="bg-sky-100 text-sky-800 text-[9px] sm:text-[10px] font-bold px-1.5 rounded-full border border-sky-300 -mt-1 shadow">🍃 Angin</span>`
+                : '';
 
-                el.innerHTML = `
-                    <div class="w-14 h-14 sm:w-16 sm:h-16">${trashData.svg}</div>
-                    ${badgeExtra}
-                    <span class="bg-white/95 text-slate-800 text-[10px] sm:text-xs font-bold px-2 py-0.2 rounded-full shadow border border-slate-300 whitespace-nowrap">${trashData.name}</span>
-                `;
-            };
-
-            renderTrashObj();
-
-            const handleCatchAttempt = (targetCategory, onWrongReset) => {
-                if (trashObj.caught || isModalPaused) return;
-
-                if (trashObj.tapsLeft > 1) {
-                    trashObj.tapsLeft--;
-                    playTapProgressSound();
-                    el.style.transform = 'scale(1.18)';
-                    setTimeout(() => { el.style.transform = 'scale(1)'; }, 140);
-                    renderTrashObj();
-                    if (onWrongReset) onWrongReset();
-                    return;
-                }
-
-                if (targetCategory === trashData.category) {
-                    trashObj.caught = true;
-                    el.dataset.done = 'true';
-                    playSparkleSound();
-
-                    const gained = trashObj.mode === 'heavy' ? 15 : 10;
-                    g2Score += gained;
-                    updateG2HUD();
-
-                    const binEl = document.getElementById(`g2Bin-${targetCategory}`);
-                    const binRect = binEl.getBoundingClientRect();
-                    const fieldRect = playfield.getBoundingClientRect();
-                    const targetX = binRect.left - fieldRect.left + binRect.width / 2 - 36;
-                    const targetY = binRect.top - fieldRect.top;
-
-                    el.style.transition = 'left 0.38s ease-in, top 0.38s ease-in, transform 0.38s ease-in, opacity 0.38s ease-in';
-                    el.style.left = `${targetX}px`;
-                    el.style.top = `${targetY}px`;
-                    el.classList.add('fly-bin-anim');
-
-                    spawnG2StarBurst(trashObj.x + 20, trashObj.y + 15, `+${gained} ⭐`);
-                    setTimeout(() => el.remove(), 400);
-
-                    showG2Banner(`HEBAT! +${gained} ⭐`, 'emerald');
-                } else {
-                    if (onWrongReset) onWrongReset();
-                    g2Lives--;
-                    updateG2HUD();
-
-                    showWrongBinNotification(randomKey, targetCategory, g2Lives, () => {
-                        if (g2Lives <= 0) {
-                            finishGameRound(2, 'nolives', g2Score);
-                        }
-                    });
-                }
-            };
+            el.innerHTML = `
+                <div class="w-11 h-11 sm:w-16 sm:h-16">${trashData.svg}</div>
+                ${badgeExtra}
+                <span class="bg-white/95 text-slate-800 text-[9px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.2 rounded-full shadow border border-slate-300 whitespace-nowrap">${trashData.name}</span>
+            `;
 
             makeInteractiveTrash(el, {
                 gameNum: 2,
                 trashKey: randomKey,
-                onTapOnly: () => handleCatchAttempt(selectedBinGame2, null),
-                onDropToBin: (droppedCat, resetPos) => handleCatchAttempt(droppedCat, resetPos),
+                onTapOnly: () => {
+                    playSelectBinSound();
+                    spawnG2StarBurst(trashObj.x + 10, trashObj.y, 'Seret ke tong! 👇');
+                },
+                onDropToBin: (droppedCat, resetPos) => {
+                    if (droppedCat === trashData.category) {
+                        sendG2TrashToBin(trashObj, el, trashData, droppedCat);
+                    } else {
+                        if (resetPos) resetPos();
+                        applyWrongBinPenalty(2, randomKey, droppedCat);
+                    }
+                },
                 onDragStateChange: (dragging) => {
                     trashObj.isDragging = dragging;
                 }
@@ -2488,38 +2680,46 @@
 
         function spawnG2ProtectedAnimal() {
             const layer = document.getElementById('g2WildlifeLayer');
+            if (layer.children.length > 0) return;
+
             const playfield = document.getElementById('g2Playfield');
             const width = playfield.clientWidth || 360;
-            const height = playfield.clientHeight || 400;
+            const height = playfield.clientHeight || 360;
 
             const animals = [
-                { emoji: '🦆', msg: '💔 Aduh! Bebek sungai tersentuh! (-1 Nyawa)' },
-                { emoji: '🐠', msg: '💔 Aduh! Ikan mas tersentuh! (-1 Nyawa)' },
-                { emoji: '🐢', msg: '💔 Aduh! Kura-kura sungai tersentuh! (-1 Nyawa)' }
+                { emoji: '🦆', msg: '💔 Aduh! Bebek tersentuh! (-1 Nyawa)' },
+                { emoji: '🐢', msg: '💔 Aduh! Kura-kura tersentuh! (-1 Nyawa)' }
             ];
             const chosen = animals[Math.floor(Math.random() * animals.length)];
 
-            const laneY = Math.max(95, Math.min(height - 130, height * (0.42 + Math.random() * 0.28)));
-            const fromLeft = Math.random() > 0.3;
-            let x = fromLeft ? -70 : width + 10;
+            const riverTopY = height - (window.innerWidth >= 640 ? 112 : 96);
+            const floatingTopY = riverTopY - 34;
+
+            const fromLeft = Math.random() > 0.35;
+            let x = fromLeft ? -72 : width + 10;
 
             const animalBtn = document.createElement('button');
             animalBtn.type = 'button';
-            animalBtn.className = 'pointer-events-auto btn-bounce absolute flex flex-col items-center cursor-pointer focus:outline-none';
+            animalBtn.className = 'pointer-events-auto absolute flex flex-col items-center cursor-pointer focus:outline-none z-30';
             animalBtn.style.left = `${x}px`;
-            animalBtn.style.top = `${laneY}px`;
-            const flip = fromLeft ? 'scaleX(-1)' : 'scaleX(1)';
+            animalBtn.style.top = `${floatingTopY}px`;
+
+            const facingClass = fromLeft ? '-scale-x-100' : 'scale-x-100';
             animalBtn.innerHTML = `
-                <span class="text-4xl sm:text-5xl drop-shadow-md inline-block" style="transform: ${flip};">${chosen.emoji}</span>
-                <span class="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.2 rounded-full shadow border border-white">Jangan Sentuh!</span>
+                <span class="bg-rose-500 text-white text-[9px] sm:text-[10px] font-bold px-2 py-0.2 rounded-full shadow border border-white mb-0.5 whitespace-nowrap">Jangan Sentuh!</span>
+                <span class="${facingClass} inline-block leading-none">
+                    <span class="river-float-bob text-2xl sm:text-4xl drop-shadow-md inline-block leading-none">${chosen.emoji}</span>
+                </span>
             `;
             layer.appendChild(animalBtn);
 
             let tapped = false;
 
-            animalBtn.onpointerdown = (e) => {
-                e.preventDefault();
-                e.stopPropagation();
+            const triggerAnimalHit = (e) => {
+                if (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
                 if (tapped || isModalPaused || currentGame !== 2) return;
                 tapped = true;
 
@@ -2534,7 +2734,7 @@
                 playfieldEl.classList.add('shake-gentle');
 
                 animalBtn.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
-                animalBtn.style.transform = 'translateY(-35px) scale(1.25)';
+                animalBtn.style.transform = 'translateY(-24px) scale(1.25)';
                 animalBtn.style.opacity = '0';
                 setTimeout(() => animalBtn.remove(), 360);
 
@@ -2545,6 +2745,9 @@
                 }
             };
 
+            animalBtn.addEventListener('pointerdown', triggerAnimalHit);
+            animalBtn.addEventListener('click', triggerAnimalHit);
+
             const swimTimer = setInterval(() => {
                 if (tapped || currentGame !== 2) {
                     clearInterval(swimTimer);
@@ -2552,10 +2755,11 @@
                 }
                 if (isModalPaused) return;
 
-                x += fromLeft ? 2.6 : -2.6;
+                const currentAnimalSpeed = getG2PaceConfig().animalSpeed;
+                x += fromLeft ? currentAnimalSpeed : -currentAnimalSpeed;
                 animalBtn.style.left = `${x}px`;
 
-                if ((fromLeft && x > width + 60) || (!fromLeft && x < -80)) {
+                if ((fromLeft && x > width + 70) || (!fromLeft && x < -85)) {
                     clearInterval(swimTimer);
                     animalBtn.remove();
                 }
@@ -2577,6 +2781,7 @@
             const playfield = document.getElementById('g2Playfield');
             const width = playfield.clientWidth || 360;
             const riverLineY = playfield.clientHeight - 102;
+            const currentFallSpeed = getG2PaceConfig().fallSpeed;
 
             for (let i = g2FallingItems.length - 1; i >= 0; i--) {
                 const item = g2FallingItems[i];
@@ -2586,11 +2791,12 @@
                 }
 
                 if (!item.isDragging) {
+                    item.speed = currentFallSpeed;
                     item.y += item.speed * dt;
                     if (item.mode === 'zigzag') {
-                        item.phase += 2.1 * dt;
-                        const offsetX = Math.sin(item.phase) * 28;
-                        item.x = Math.max(16, Math.min(width - 96, item.baseX + offsetX));
+                        item.phase += 1.85 * dt;
+                        const offsetX = Math.sin(item.phase) * 20;
+                        item.x = Math.max(14, Math.min(width - 84, item.baseX + offsetX));
                         item.el.style.left = `${item.x}px`;
                     }
                     item.el.style.top = `${item.y}px`;
@@ -2605,13 +2811,13 @@
                     g2Lives--;
                     updateG2HUD();
 
-                    const f1 = document.getElementById('g2RiverFish1');
-                    const f2 = document.getElementById('g2RiverFish2');
-                    f1.textContent = '😟';
-                    f2.textContent = '🫧';
+                    const r1 = document.getElementById('g2RiverRipple1');
+                    const r2 = document.getElementById('g2RiverRipple2');
+                    r1.textContent = '💧💧';
+                    r2.textContent = '🫧🫧';
                     setTimeout(() => {
-                        f1.textContent = '🐠';
-                        f2.textContent = '🐟';
+                        r1.textContent = '〰️〰️';
+                        r2.textContent = '〰️〰️';
                     }, 900);
 
                     showG2Banner('💔 Sampah jatuh ke sungai! (-1 Nyawa)', 'rose');
@@ -2639,9 +2845,9 @@
             timerText.textContent = formatSeconds(g2TimeLeft);
 
             if (g2TimeLeft <= 10) {
-                timerBox.className = 'timer-urgent flex items-center gap-1.5 bg-rose-500 px-3.5 py-1.5 rounded-2xl border-2 border-rose-700 font-bold text-white text-lg sm:text-2xl';
+                timerBox.className = 'timer-urgent flex items-center gap-1 bg-rose-500 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl border-2 border-rose-700 font-bold text-white text-sm sm:text-2xl';
             } else {
-                timerBox.className = 'flex items-center gap-1.5 bg-amber-100 px-3.5 py-1.5 rounded-2xl border-2 border-amber-400 font-bold text-amber-900 text-lg sm:text-2xl';
+                timerBox.className = 'flex items-center gap-1 bg-amber-100 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl border-2 border-amber-400 font-bold text-amber-900 text-sm sm:text-2xl';
             }
         }
 
@@ -2649,11 +2855,11 @@
             const banner = document.getElementById('g2FeedbackBanner');
             banner.textContent = text;
             if (theme === 'emerald') {
-                banner.className = 'absolute top-14 left-1/2 -translate-x-1/2 z-40 bg-white/95 px-4 py-1.5 rounded-full shadow-lg border-4 border-emerald-400 text-sm sm:text-lg font-bold text-emerald-700 whitespace-nowrap';
+                banner.className = 'absolute top-12 sm:top-14 left-1/2 -translate-x-1/2 z-40 bg-white/95 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full shadow-lg border-4 border-emerald-400 text-xs sm:text-lg font-bold text-emerald-700 whitespace-nowrap';
             } else if (theme === 'rose') {
-                banner.className = 'absolute top-14 left-1/2 -translate-x-1/2 z-40 bg-rose-500 px-4 py-1.5 rounded-full shadow-lg border-4 border-white text-sm sm:text-lg font-bold text-white whitespace-nowrap';
+                banner.className = 'absolute top-12 sm:top-14 left-1/2 -translate-x-1/2 z-40 bg-rose-500 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full shadow-lg border-4 border-white text-xs sm:text-lg font-bold text-white whitespace-nowrap';
             } else {
-                banner.className = 'absolute top-14 left-1/2 -translate-x-1/2 z-40 bg-white/95 px-4 py-1.5 rounded-full shadow-lg border-4 border-amber-400 text-sm sm:text-lg font-bold text-amber-700 whitespace-nowrap';
+                banner.className = 'absolute top-12 sm:top-14 left-1/2 -translate-x-1/2 z-40 bg-white/95 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full shadow-lg border-4 border-amber-400 text-xs sm:text-lg font-bold text-amber-700 whitespace-nowrap';
             }
             banner.classList.remove('hidden');
 
@@ -2666,7 +2872,7 @@
         function spawnG2StarBurst(x, y, text = '+10 ⭐') {
             const layer = document.getElementById('g2EffectsLayer');
             const star = document.createElement('div');
-            star.className = 'sparkle-burst absolute bg-amber-300 text-amber-950 font-bold text-sm sm:text-base px-2.5 py-0.5 rounded-full border-2 border-white shadow';
+            star.className = 'sparkle-burst absolute bg-amber-300 text-amber-950 font-bold text-xs sm:text-base px-2 sm:px-2.5 py-0.5 rounded-full border-2 border-white shadow';
             star.style.left = `${x}px`;
             star.style.top = `${y}px`;
             star.textContent = text;
@@ -2677,7 +2883,7 @@
         function spawnG2Splash(x, y) {
             const layer = document.getElementById('g2EffectsLayer');
             const splash = document.createElement('div');
-            splash.className = 'sparkle-burst absolute text-3xl';
+            splash.className = 'sparkle-burst absolute text-2xl sm:text-3xl';
             splash.style.left = `${x}px`;
             splash.style.top = `${y}px`;
             splash.textContent = '💦';
